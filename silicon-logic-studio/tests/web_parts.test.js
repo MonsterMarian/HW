@@ -101,3 +101,18 @@ test('buy: distributors, part offers and machine sellers point to real ids, URLs
   for (const g of GPU_BUILD) assert.match(g.src, url, g.title);
   for (const c of CARDS) assert.equal(partById(c)?.kind, 'Deska a karta', c);
 });
+test('3D: every physical part has a model (generic by kind when no BOM model), new machine archetypes build', async () => {
+  const { buildPartModel, partModelSource } = await import('../src/web/partModels.js');
+  for (const p of PARTS.filter((x) => partModelSource(x) === 'generic')) {
+    let meshes = 0;
+    buildPartModel(p).traverse((o) => { if (o.isMesh) meshes++; });
+    assert.ok(meshes > 0, `3D ${p.id}`);
+    assert.notEqual(p.model[0], 'none', `přesnost modelu ${p.id}`);
+  }
+  const { buildMachine, MACHINE_MODELS } = await import('../src/web/fab/machineModels.js');
+  for (const type of ['injection', 'stamping', 'extruder', 'winder', 'tapecaster', 'kiln', 'laser', 'taping', 'autoclave', 'mixer']) {
+    MACHINE_MODELS.__t = [type];
+    assert.ok(buildMachine('__t').length >= 3, type);
+  }
+  delete MACHINE_MODELS.__t;
+});

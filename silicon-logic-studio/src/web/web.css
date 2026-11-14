@@ -107,3 +107,10 @@
 .ct-empty { padding: 4px 12px; font-size: 11px; color: var(--text-muted); }
 .ct-preview { overflow: auto; padding: 16px 18px; }
 @media (max-width: 900px) { .ct-body { grid-template-columns: 1fr; } .ct-preview { border-top: 1px solid var(--line); } .ct-search input { width: 180px; } }
+/* 3D vložené do stránky (Postav si kartu, výroba): bez bočního panelu */
+.hw3d-compact { grid-template-columns: minmax(0, 1fr); }
+.hw3d-compact .hw3d-side { display: none; }
+.hw3d-compact .hw3d-bar { font-size: 11px; }
+.web-click { cursor: pointer; }
+.web-click:hover { background: rgba(255, 181, 46, .08); }
+.web-click.on { background: rgba(255, 181, 46, .16); outline: 1px solid var(--accent-amber); }

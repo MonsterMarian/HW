@@ -24,13 +24,13 @@ const VIEW_DIR = new THREE.Vector3(0.62, 0.34, 0.86).normalize(); // výchozí p
 
 const systemOf = (comp) => comp.system ?? partForComp(comp)?.kind ?? ({ PC_BLOCK: 'Bloky', PROBE: 'Sondy (měření)', INPUT: 'Ovládání' }[comp.type] ?? comp.type.replace(/_/g, ' '));
 
-export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, model, build, onOpenPart, partId }) {
+export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, model, build, onOpenPart, partId, focus, onPickPart, compact }) {
   const host = useRef(null);
   const st = useRef(null);
   const [explode, setExplode] = useState(0);
   const [keepFramed, setKeepFramed] = useState(true);
   const [sysColors, setSysColors] = useState(false);
-  const [labels, setLabels] = useState(false);
+  const [labels, setLabels] = useState(!!compact);
   const [hidden, setHidden] = useState(() => new Set());
   const [hover, setHover] = useState(null);
   const [picked, setPicked] = useState(null);
@@ -257,7 +257,7 @@ export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, m
     const B = {
       // celý díl: 3D model z kusovníku, nebo stroj z modulů (build) – každý modul je samostatné tělo
       model: (c) => {
-        if (build) build().forEach((m, i) => c.addComp({ id: `mod${i}`, label: m.name, type: 'MODULE', system: m.system, inputs: {}, outputs: {} }, m.obj));
+        if (build) build().forEach((m, i) => c.addComp({ id: `mod${i}`, label: m.name, type: 'MODULE', system: m.system, partId: m.partId, inputs: {}, outputs: {} }, m.obj, m.label ? { label: m.label } : {}));
         else c.addComp([...engine.components.values()][0], buildModel(model));
         return {};
       },
@@ -298,7 +298,7 @@ export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, m
         const swap = (m) => (b.mats.includes(m) ? (own.get(m) ?? own.set(m, m.clone()).get(m)) : m);
         o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
       });
-      b.mats = [...own.values()].map((m) => ({ m, color: m.color.clone(), map: m.map }));
+      b.mats = [...own.values()].map((m) => ({ m, color: m.color.clone(), map: m.map, opacity: m.opacity, transparent: m.transparent }));
       b.system = systemOf(b.comp);
     }
 
@@ -354,6 +354,26 @@ export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, m
     s.labelR.domElement.style.display = labels ? '' : 'none';
   }, [sysColors, hidden, systems, labels]);
 
+  // zvýraznění dílů, kterým patří text, na který uživatel klikl mimo 3D (ostatní zprůhlední, kamera k nim přeletí)
+  const focusKey = (focus ?? []).join(',');
+  useEffect(() => {
+    const s = st.current;
+    if (!s) return;
+    const ids = new Set(focusKey ? focusKey.split(',') : []);
+    const on = s.bodies.filter((b) => ids.has(b.comp.partId ?? partForComp(b.comp)?.id));
+    for (const b of s.bodies) for (const e of b.mats ?? []) {
+      const dim = on.length > 0 && !on.includes(b);
+      e.m.transparent = dim || e.transparent; e.m.opacity = dim ? 0.1 : e.opacity; e.m.depthWrite = !dim; e.m.needsUpdate = true;
+    }
+    if (!on.length) { s.box.visible = false; return; }
+    const bx = new THREE.Box3();
+    for (const b of on) bx.union(contentBounds(b.obj));
+    s.box.box.copy(bx); s.box.visible = true;
+    const { c, dist } = s.fit(bx);
+    s.flyTo(c, c.clone().add(s.camera.position.clone().sub(s.controls.target).normalize().multiplyScalar(dist * 1.5)));
+    setPicked(on[0].comp);
+  }, [focusKey, systems]);
+
   useEffect(() => {
     if (!hint) return;
     const t = setTimeout(() => setHint(null), 2200);
@@ -374,13 +394,14 @@ export function Anatomy3D({ engine, hierarchyStack, onNavigateUp, onDrillDown, m
     setPicked(b.comp); setQuery('');
   };
 
-  const pickedPart = picked && partForComp(picked);
+  const pickedPart = picked && (picked.partId ? PARTS.find((x) => x.id === picked.partId) : partForComp(picked));
+  useEffect(() => { if (pickedPart) onPickPart?.(pickedPart.id); }, [pickedPart?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="hw3d">
+    <div className={`hw3d${compact ? ' hw3d-compact' : ''}`}>
       <aside className="hw3d-side">
         {PARTS.some((x) => x.id === partId) && (
           <select className="hw3d-select" value={partId} onChange={(e) => onOpenPart?.(e.target.value)}>
-            {PARTS.filter((x) => x.item || x.drill || x.root).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+            {PARTS.filter((x) => x.item || x.drill || x.root || x.id === partId).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </select>
         )}
         <div className="hw3d-title">{entry.title}</div>

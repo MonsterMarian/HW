@@ -1,6 +1,7 @@
 // 3D modely výrobních strojů z modulů (v metrech, podlaha y = 0). Zjednodušené podle veřejných fotek a rozměrů:
 // tvar a poměry odpovídají typu stroje, vnitřek je schematický. Každý modul je samostatné tělo → rozložení a výběr.
 import * as THREE from 'three';
+import { MACHINES_EXTRA } from './parts_fab.js';
 
 const M = {
   white: 0xdcdfe2, grey: 0x9aa0a6, dark: 0x2b2e33, black: 0x15171a, blue: 0x2f6fb5, teal: 0x2a9d8f, glass: 0x9fd3e6,
@@ -165,6 +166,63 @@ const B = {
     mods.push(cabinet('Usměrňovače a řízení', 'Elektronika a řízení', 1.0, 1.8, 0.8, L / 2 + 0.8, 0, M.dark));
     return mods;
   },
+  // ── stroje na malé součástky (pasivy, konektory, chlazení) ──
+  injection({ label = 'Forma (dílce, vtoky)' } = {}) {
+    return [mod('Násypka a plastikační šnek s topnými pásy', 'Procesní komory', box(0.4, 0.5, 0.4, M.grey, 1.5, 1.55, 0), hcyl(0.12, 1.6, M.steel, 0.9, 1.4, 0), ...[0.4, 0.8, 1.2].map((x) => hcyl(0.14, 0.12, M.amber, x, 1.4, 0))),
+      mod(label, 'Procesní komory', box(0.25, 0.7, 0.7, M.steel, -0.2, 1.05, 0), box(0.25, 0.7, 0.7, M.steel, -0.5, 1.05, 0)),
+      mod('Uzavírací jednotka (sloupy, hydraulika)', 'Konstrukce', ...[[-0.3, -0.3], [-0.3, 0.3]].flatMap(([y, z]) => [hcyl(0.04, 1.3, M.grey, -0.6, 1.4 + y, z), hcyl(0.04, 1.3, M.grey, -0.6, 1.4 - y, z)]), box(0.2, 0.9, 0.9, M.white, -1.25, 0.95, 0)),
+      mod('Lože stroje a kryty', 'Konstrukce', box(3.4, 0.95, 1.0, M.white, 0, 0, 0), box(1.3, 0.8, 1.0, M.white, -0.6, 0.95, 0, { transparent: true, opacity: 0.25 })),
+      mod('Robot na odebírání dílů', 'Manipulace', box(0.15, 0.6, 0.15, M.dark, -0.5, 1.85, 0), box(0.8, 0.1, 0.1, M.dark, -0.5, 2.4, 0)), cabinet('Řízení', 'Elektronika a řízení', 0.6, 1.6, 0.5, 1.2, -0.8, M.dark)];
+  },
+  stamping() {
+    return [mod('Odvíječ pásu (svitek plechu)', 'Manipulace', hcyl(0.5, 0.2, M.copper, -2.0, 0.8, 0, 'z', { metalness: 0.7 }), box(0.3, 0.4, 0.4, M.grey, -2.0, 0, 0)),
+      mod('Podavač a rovnačka', 'Manipulace', box(0.5, 0.5, 0.5, M.grey, -1.1, 0.6, 0), box(1.6, 0.01, 0.1, M.copper, -0.6, 1.0, 0, { metalness: 0.7 })),
+      mod('Postupový nástroj (střižník a matrice)', 'Procesní komory', box(0.8, 0.25, 0.6, M.steel, 0, 0.95, 0)),
+      mod('Rám lisu a beran', 'Konstrukce', box(1.2, 0.9, 1.0, M.white, 0, 0, 0), box(0.25, 1.6, 1.0, M.white, -0.5, 0.9, 0), box(0.25, 1.6, 1.0, M.white, 0.5, 0.9, 0), box(1.2, 0.5, 1.0, M.white, 0, 2.5, 0), box(0.7, 0.3, 0.6, M.grey, 0, 1.4, 0)),
+      mod('Navíječ hotových kontaktů', 'Manipulace', hcyl(0.4, 0.15, M.copper, 1.3, 0.8, 0, 'z', { metalness: 0.7 }))];
+  },
+  extruder() {
+    return [mod('Ohřev čepů (bloků hliníku)', 'Procesní komory', box(1.6, 0.8, 0.8, M.dark, -3.2, 0, 0), ...[0, 1, 2].map((i) => hcyl(0.12, 0.6, M.amber, -3.7 + i * 0.5, 1.0, 0, 'x', { emissive: 0xff6a00, emissiveIntensity: 0.4 }))),
+      mod('Hlavní válec a lisovník', 'Procesní komory', hcyl(0.45, 2.2, M.grey, -1.4, 0.9, 0)), mod('Recipient a matrice profilu', 'Procesní komory', box(0.6, 1.2, 1.2, M.steel, 0, 0.3, 0)),
+      mod('Rám lisu (sloupy)', 'Konstrukce', box(3.2, 0.3, 1.6, M.white, -1.2, 0, 0), ...[-0.6, 0.6].map((z) => hcyl(0.1, 3.0, M.grey, -1.2, 1.5, z))),
+      mod('Výběhový stůl s profilem (chladič)', 'Manipulace', box(5, 0.05, 0.8, M.steel, 2.8, 0.85, 0), box(4.6, 0.08, 0.15, 0xc8ccd0, 2.8, 0.9, 0, { metalness: 0.6 }))];
+  },
+  winder({ label = 'Navíjecí hlava (vřeteno)' } = {}) {
+    return [mod('Zásobníky fólie / drátu (cívky)', 'Manipulace', ...[-0.35, 0, 0.35].map((x) => hcyl(0.14, 0.08, x ? M.steel : M.copper, x, 1.35, -0.2, 'z', { metalness: 0.6 }))),
+      mod(label, 'Procesní komory', hcyl(0.05, 0.25, M.dark, 0, 1.1, 0.15, 'z'), cyl(0.06, 0.1, M.copper, 0, 1.05, 0.3)),
+      mod('Stůl a kryt', 'Konstrukce', box(1.2, 0.95, 0.9, M.white, 0, 0, 0), box(1.2, 0.7, 0.9, M.white, 0, 0.95, 0, { transparent: true, opacity: 0.25 })), mod('Ovládací panel', 'Elektronika a řízení', box(0.4, 0.3, 0.05, M.dark, 0.4, 1.3, -0.46))];
+  },
+  tapecaster({ len = 8 } = {}) {
+    return [mod('Zásobník keramické suspenze a licí nůž', 'Procesní komory', box(0.6, 0.6, 0.6, M.white, -len / 2 - 0.4, 0.9, 0), box(0.1, 0.1, 0.8, M.steel, -len / 2 + 0.1, 1.0, 0)),
+      mod('Sušicí tunel', 'Procesní komory', box(len, 0.5, 1.0, M.white, 0, 0.9, 0), box(len, 0.01, 0.7, 0xe9e2cf, 0, 0.92, 0)),
+      mod('Odvíječ a navíječ nosné fólie', 'Manipulace', hcyl(0.25, 0.9, M.grey, -len / 2 - 0.9, 0.7, 0, 'z'), hcyl(0.25, 0.9, M.grey, len / 2 + 0.4, 0.7, 0, 'z')),
+      mod('Rám linky', 'Konstrukce', box(len + 1.6, 0.9, 1.1, M.grey, -0.2, 0, 0, { transparent: true, opacity: 0.6 }))];
+  },
+  kiln({ len = 6 } = {}) {
+    return [mod('Předehřev a vypalování pojiva', 'Procesní komory', box(len * 0.35, 1.0, 1.2, M.white, -len * 0.33, 0.6, 0)),
+      mod('Zóna slinování (až 1 300 °C)', 'Procesní komory', box(len * 0.3, 1.1, 1.3, M.dark, 0, 0.55, 0), box(len * 0.28, 0.04, 0.5, M.amber, 0, 0.62, 0, { emissive: 0xff6a00, emissiveIntensity: 0.6 })),
+      mod('Chlazení', 'Procesní komory', box(len * 0.35, 1.0, 1.2, M.blue, len * 0.33, 0.6, 0)),
+      mod('Dopravník s vozíky / pás', 'Manipulace', box(len + 1.2, 0.05, 0.6, M.steel, 0, 0.58, 0)), mod('Podstavec', 'Konstrukce', box(len + 1.2, 0.55, 1.3, M.grey, 0, 0, 0)), cabinet('Řízení a atmosféra (N₂/H₂)', 'Chemie a plyny', 0.8, 1.8, 0.6, len / 2 + 1.1, 0.6)];
+  },
+  laser({ label = 'Laserová hlava a galvo zrcadla' } = {}) {
+    return [mod(label, 'Optika', box(0.3, 0.5, 0.3, M.dark, 0, 1.3, 0), cyl(0.04, 0.15, M.red, 0, 1.15, 0, { emissive: 0xff2200, emissiveIntensity: 0.6 })),
+      mod('Stůl se substrátem a měřicí hroty', 'Manipulace', box(0.6, 0.06, 0.6, M.grey, 0, 0.95, 0)), mod('Kryt a rám', 'Konstrukce', box(1.2, 0.95, 1.0, M.white, 0, 0, 0), box(1.2, 0.9, 1.0, M.white, 0, 0.95, 0, { transparent: true, opacity: 0.25 })),
+      cabinet('Zdroj laseru a měření odporu', 'Elektronika a řízení', 0.6, 1.6, 0.8, 1.0, 0, M.dark)];
+  },
+  taping() {
+    return [mod('Vibrační zásobník (třídička)', 'Manipulace', cyl(0.25, 0.15, M.steel, -0.5, 1.0, 0)), mod('Otočný stůl s měřicími stanicemi', 'Měření', cyl(0.3, 0.06, M.grey, 0, 1.0, 0), ...Array.from({ length: 6 }, (_, i) => box(0.06, 0.12, 0.06, M.dark, Math.cos(i) * 0.3, 1.06, Math.sin(i) * 0.3))),
+      mod('Balení do pásky a navíjení na cívku', 'Manipulace', hcyl(0.18, 0.02, M.blue, 0.6, 1.3, 0, 'z'), box(0.6, 0.02, 0.03, M.dark, 0.3, 1.02, 0)), mod('Stůl stroje', 'Konstrukce', box(1.6, 0.95, 0.8, M.white, 0, 0, 0))];
+  },
+  autoclave() {
+    return [mod('Tlaková nádoba (autokláv)', 'Procesní komory', cyl(0.4, 3.5, M.steel, 0, 0.3, 0, { metalness: 0.6 }), cyl(0.5, 0.2, M.grey, 0, 3.8, 0)),
+      mod('Ohřev zón (spodní rozpouštění, horní růst)', 'Procesní komory', cyl(0.45, 0.8, M.amber, 0, 0.6, 0, { emissive: 0xff6a00, emissiveIntensity: 0.3 })),
+      mod('Podstavec a jímka', 'Konstrukce', box(1.4, 0.3, 1.4, M.grey, 0, 0, 0)), cabinet('Řízení teploty a tlaku', 'Elektronika a řízení', 0.6, 1.6, 0.5, 1.2, 0, M.dark)];
+  },
+  mixer() {
+    return [mod('Hnětač / planetový mixér', 'Procesní komory', cyl(0.4, 0.6, M.steel, -1.2, 0.6, 0), box(0.3, 0.8, 0.3, M.white, -1.2, 1.2, 0)),
+      mod('Kalandr (válce)', 'Procesní komory', hcyl(0.18, 1.0, M.steel, 0, 1.0, 0, 'z'), hcyl(0.18, 1.0, M.steel, 0, 1.38, 0, 'z'), box(0.2, 1.6, 1.2, M.white, -0.35, 0, 0), box(0.2, 1.6, 1.2, M.white, 0.35, 0, 0)),
+      mod('Vytvrzovací pec a pás', 'Procesní komory', box(2.0, 0.5, 1.0, M.white, 1.6, 0.8, 0), box(2.6, 0.03, 0.8, 0xe08a8a, 1.5, 0.78, 0)), mod('Podstavec', 'Konstrukce', box(4.4, 0.6, 1.2, M.grey, 0.4, 0, 0))];
+  },
   ldi() { return [mod('Laserové osvitové hlavy', 'Optika', box(1.6, 0.4, 0.5, M.dark, 0, 1.3, 0)), mod('Vakuový stůl s panelem', 'Manipulace', box(1.8, 0.2, 1.4, M.grey, 0, 0.9, 0)), mod('Kryt a rám (žluté světlo)', 'Konstrukce', box(2.4, 1.8, 1.9, M.white, 0, 0, 0, { transparent: true, opacity: 0.25 }))]; },
 };
 
@@ -178,6 +236,9 @@ export const MACHINE_MODELS = {
   m_wire_bonder: ['bonder', { head: 'Kapilára a ultrazvuková hlava' }], m_flipchip_bonder: ['bonder', { head: 'Termokompresní hlava (TCB)' }], m_molding: ['mold'], m_reflow: ['oven'],
   m_pcb_drill: ['pcbDrill'], m_pcb_press: ['press'], m_pcb_ldi: ['ldi'], m_pcb_plating: ['plating'], m_paste_printer: ['printer'], m_pick_place: ['pnp'], m_aoi: ['aoi'],
 };
+
+// stroje malých součástek nesou typ modelu v rešerši (parts_fab.js → model)
+for (const x of MACHINES_EXTRA) if (x.model) MACHINE_MODELS[x.id] = x.model;
 
 /** Moduly stroje [{ name, system, obj }] (metry, podlaha y = 0). */
 export function buildMachine(id) {

@@ -320,3 +320,11 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
   strojů, SERVICES 7, GPU_BUILD 8). Mapa: přiblížení kolečkem, posun tažením, vrstvy skryvatelné, `legend="fab"`
   (opravena legenda – stroje se dřív ukazovaly jako „Výrobce dílu“). Šablony hledání Mouser/Farnell/RS/Arrow/LCSC
   neověřené (searchOk: false), ceny strojů většinou z výpisů vyhledávače.
+- 2026-11-14 — „3D pro každou součástku, klik na text ukáže součástky, kterým patří, a 3D strojů, co je vyrábějí“ →
+  `partModels.js` (buildPartModel: kusovník → pouzdro NV1 → obecný model podle id/názvu/druhu; model 'none' se
+  v parts.js mění na 'estimate'), `lineup.js` (díly / stroje vedle sebe), `Stage3D.jsx` (vložené 3D, `focus` =
+  zvýraznění dílů, ostatní průhledné; Anatomy3D má `focus`, `onPickPart`, `compact`, comp.partId). Postav si kartu,
+  záložka Výroba a Výrobní postupy mají 3D vpravo (klik na řádek / krok / stroj). `fab/parts_fab.js` = 10 postupů
+  malých součástek (mlcc, chip_resistor, al_elcap, tantalum, polymer_cap, inductor, crystal, connector, fan_cooler,
+  thermal_pad) + 21 strojů s polem `model`; nové typy modelů v machineModels.js (injection, stamping, extruder,
+  winder, tapecaster, kiln, laser, taping, autoclave, mixer). Vazba díl → postup: SMALL v `fab/index.js`.

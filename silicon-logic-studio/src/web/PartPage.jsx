@@ -11,6 +11,7 @@ import { usedInOf, blockPart, blockChildren } from './catalogTree.js';
 import { processesOf, PART_BUY, CARDS } from './fab/index.js';
 import { buildMachine } from './fab/machineModels.js';
 import { FabOverview, PartFab, PartBuy } from './FabViews.jsx';
+import { partsLineup } from './lineup.js';
 
 const EconomicView = lazy(() => import('../views/EconomicView').then((m) => ({ default: m.EconomicView })));
 const AnatomyView = lazy(() => import('../views/AnatomyView').then((m) => ({ default: m.AnatomyView })));
@@ -29,7 +30,7 @@ const isFab = (p) => p.kind === 'Stroj' || p.kind === 'Materiál a dodavatel';
 const researchable = (p) => !p.block && !p.circuit && !isFab(p);
 const TABS = [
   { id: 'prehled', name: 'Přehled', has: () => true },
-  { id: 'anatomy3d', name: 'Anatomie ve 3D', has: (p) => !!(p.item || p.drill || p.root || p.circuit) || p.kind === 'Stroj' },
+  { id: 'anatomy3d', name: 'Anatomie ve 3D', has: (p) => !!(p.item || p.drill || p.root || p.circuit) || p.kind === 'Stroj' || researchable(p) },
   { id: 'schema', name: 'Schéma · laboratoř', has: (p) => !!(p.drill || p.root || p.circuit) },
   { id: 'pcb', name: 'PCB', has: (p) => !!p.root && projectById(p.root).views.includes('hardware') },
   { id: 'model', name: 'Ceny a rozměry', has: (p) => !!p.item },
@@ -58,6 +59,8 @@ function Anatomy({ p }) {
     if (p.kind === 'Stroj') return { circuit: modelRoot(p.name), title: p.name, subtitle: p.example ?? p.cat, level: 1, rootKey: '__model', build: () => buildMachine(p.id) };
     const sub = p.drill && H[p.drill];
     if (p.item && !p.root) return { circuit: modelRoot(p.name, p.drill), title: p.name, subtitle: p.kind, level: sub ? sub.level - 1 : 1, rootKey: '__model', model: p.item };
+    // díl bez kusovníku a bez vnitřku: obecný model podle druhu (partModels.js); díly na něm vedle sebe
+    if (!p.drill && !p.root && !p.circuit) return { circuit: modelRoot(p.name), title: p.name, subtitle: p.kind, level: 1, rootKey: '__model', build: () => partsLineup([p, ...childrenOf(p.id)]) };
     return circuitProps(p);
   }, [p]);
   return <Explorer key={p.id + '3d'} view="physics" partId={p.id} {...props} onOpenPart={(id) => window.location.assign(`#/d/${id}/anatomy3d`)} />;

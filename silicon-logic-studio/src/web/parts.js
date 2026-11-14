@@ -207,7 +207,9 @@ const derive = (src) => (!src ? null : /^odhad/i.test(src) ? 'estimate' : /odhad
 // Rešeršované doplňky: alternativy (díly mimo sestavy) a pasivní součástky desek – stejný formát jako RAW.
 export const PARTS = [...RAW, ...ALTERNATIVES, ...PASSIVES_A, ...PASSIVES_B].map((p) => {
   const item = p.bom ? BOM.get(p.bom) : null;
-  const model = p.model ?? (item ? [derive(item.dimsSrc), item.dimsSrc] : ['none', 'Model není.']);
+  let model = p.model ?? (item ? [derive(item.dimsSrc), item.dimsSrc] : ['none', '']);
+  // každý fyzický díl má aspoň obecný 3D model podle druhu a pouzdra (partModels.js) – to je odhad tvaru
+  if (model[0] === 'none') model = ['estimate', `Obecný 3D model podle druhu a pouzdra dílu, ne přesný tvar.${model[1] ? ` (${model[1]})` : ''}`];
   const schema = p.schema ?? ['none', 'Schéma není.'];
   return { ...p, item, model, schema };
 });

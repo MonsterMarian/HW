@@ -108,9 +108,9 @@ export function myPcP100Parts() {
   const P = base.parts.filter((p) => p.id !== 'my_gpu' && p.key !== 'hdd'); // koš na 3,5" disky stojí v cestě spodní P100
   [182.8, 243.6].forEach((v, i) => {
     const z0 = z(v) - 37;
-    P.push(part('p100', `p100_${i}`, [bx + 4.6, 4, z0, 111.15, 267, 37], [260, 0, 40 - i * 80], { orient: CARD }));
-    P.push(part('shroud', `shroud_${i}`, [bx + 4.6, 271, z0, 111.15, 91, 37], [260, 90, 40 - i * 80], { tone: 'mid', orient: CARD }));
-    P.push(part('blower', `blower_${i}`, [bx + 12, 362, z0 + 2, 94, 97, 33], [260, 190, 40 - i * 80], { orient: CARD,
+    P.push(part('p100', `p100_${i}`, [bx + 4.6, 4, z0, 111.15, 267, 37], [260, 0, 60 - i * 80], { orient: CARD }));
+    P.push(part('shroud', `shroud_${i}`, [bx + 4.6, 271, z0, 111.15, 91, 37], [260, 90, 60 - i * 80], { tone: 'mid', orient: CARD }));
+    P.push(part('blower', `blower_${i}`, [bx + 12, 362, z0 + 2, 94, 97, 33], [260, 190, 60 - i * 80], { orient: CARD,
       lines: (pr, o) => lineSvg(ringOn(o[0] + 50, o[1] + 50, 30, o[2] + 33, pr, 40), { tone: 'mid' }),
     }));
   });
@@ -125,8 +125,8 @@ export function myPcP100Parts() {
   const box = [bx, bx + 121, z(243.6) - 37 - 5, z(182.8) + 6];
   const end = Math.max(...P.filter((p) => p.id === 'blower').map((p) => p.b[1] + p.b[4]));
   return {
-    ...base, parts: P,
-    cutout: { y: base.shell.D, box, note: `VÝŘEZ V ČELE ${Math.round(box[1] - box[0])} × ${Math.round(box[3] - box[2])} mm · karty přečnívají ~${Math.round(end - base.shell.D)} mm` },
+    ...base, parts: P, camera: [1.4, 0.6, -0.8], // víc z boku, čelo nezakrývá vnitřek
+    cutout: { id: 'my_case', y: base.shell.D, box, explode: [0, 160, 0], note: `VÝŘEZ V ČELE ${Math.round(box[1] - box[0])} × ${Math.round(box[3] - box[2])} mm · karty přečnívají ~${Math.round(end - base.shell.D)} mm` },
   };
 }
 

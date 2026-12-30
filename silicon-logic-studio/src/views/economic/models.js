@@ -706,6 +706,58 @@ function gpu([L, H, T], m) {
   return g;
 }
 
+const shapeOf = (pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+const rectOf = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+
+/**
+ * Čelo skříně Armis AR1 (vnitřní plech + plastový panel), Z = 0 je zadní stěna skříně, X = 0 její střed, Y od stolu.
+ * cutout = [x0, x1, z0, z1] v osách sestavy: otvor skrz plech i plast.
+ */
+function atxFront(_, { layout: L, cutout }) {
+  const g = new THREE.Group();
+  const y0 = L.feet, H = L.H, h = H - y0, bw = L.W - 2 * L.bulge, fd = L.D - L.bodyD, zf = L.D;
+  const X = (x) => L.W / 2 - x;
+  const panel = (rect, depth, mat, z) => {
+    const s = shapeOf(rect);
+    if (cutout) s.holes.push(shapeOf(rectOf(X(cutout[1]), X(cutout[0]), cutout[2], cutout[3])));
+    return add(g, new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false }), mat, 0, 0, z);
+  };
+  const plate = (pts) => add(g, new THREE.ExtrudeGeometry(shapeOf(pts), { depth: 0.8, bevelEnabled: false }), M.satin(), 0, 0, zf);
+  panel(rectOf(-bw / 2, X(L.tray), y0 + 0.8, H - 0.8), 1, std(0x1d1f23, { metalness: 0.5, roughness: 0.5 }), L.sheet);
+  // plast je plný, svisle kartáčovaný; vzduch jde jen síťkou po stranách
+  const brushed = canvasTex(512, 1024, (c, w, hh) => {
+    c.fillStyle = '#1b1c1f'; c.fillRect(0, 0, w, hh);
+    for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.16)'; c.fillRect((i * 197) % w, (i * 467) % hh, 1 + (i % 2), 90 + ((i * 53) % 260)); }
+  });
+  const body = panel(rectOf(-bw / 2, bw / 2, y0, H), fd, [std(0xffffff, { map: brushed, roughness: 0.6 }), M.black()], zf - fd);
+  const uv = body.geometry.attributes.uv; // ExtrudeGeometry dává UV v mm
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / bw + 0.5, (uv.getY(i) - y0) / h);
+  for (const sx of [-1, 1]) vDecal(g, hexMesh(64, 1024, 16), 21, 336, sx * (bw / 2 + 0.1), 212, zf - 18, sx * Math.PI / 2);
+  slab(g, 154, 46, 0.2, M.hole(), 0, 314, zf + 0.1); // spára záslepky 5,25"
+  slab(g, 152, 44, 0.4, std(0xffffff, { map: brushed, roughness: 0.6 }), 0, 315, zf + 0.2);
+  // panel nahoře zleva: SD + microSD, 2× USB 3.0, sluchátka, mikrofon, vypínač, nad ním LED a reset
+  plate([[-58, 377], [58, 377], [77, H - 1], [-77, H - 1]]);
+  const zp = zf + 0.9, yp = H - 19;
+  slab(g, 28, 3, 0.4, M.hole(), -46, yp + 1, zp);
+  slab(g, 15, 2, 0.4, M.hole(), -43, yp - 4, zp);
+  for (const x of [-12.5, 5]) { slab(g, 6.5, 13, 0.4, M.steel(), x, yp - 6.5, zp); slab(g, 5, 11.4, 0.6, M.hole(), x, yp - 5.7, zp); }
+  for (const x of [20, 32.6]) { add(g, new THREE.TorusGeometry(2.6, 0.6, 8, 24), M.steel(), x, yp, zp); add(g, new THREE.CircleGeometry(2.1, 20), M.hole(), x, yp, zp + 0.1); }
+  add(g, new THREE.CylinderGeometry(8.5, 8.5, 1.6, 40).rotateX(Math.PI / 2), M.black(), 53.6, yp, zp);
+  add(g, new THREE.TorusGeometry(8.5, 0.4, 8, 40), M.silver(), 53.6, yp, zp + 0.7);
+  add(g, new THREE.TorusGeometry(2.6, 0.45, 8, 24, Math.PI * 1.6).rotateZ(Math.PI * 0.7), M.white(), 53.6, yp, zp + 0.9);
+  slab(g, 0.9, 3.4, 0.3, M.white(), 53.6, yp + 0.6, zp + 0.9);
+  for (const [x, mat] of [[48.6, M.white()], [58.6, M.hole()]]) add(g, new THREE.CircleGeometry(1.1, 16), mat, x, yp + 13, zp + 0.1);
+  // vyměnitelný díl dole se znakem SilentiumPC; výřez mu ukrojí horní roh
+  const corner = cutout ? [[85 - 15 * (cutout[2] - 6) / 31, cutout[2]], [X(cutout[1]), cutout[2]], [X(cutout[1]), 37]] : [[70, 37]];
+  plate([[-85, 6], [85, 6], ...corner, [-70, 37]]);
+  const logo = canvasTex(256, 128, (c) => {
+    c.strokeStyle = '#8a8f96'; c.lineWidth = 20;
+    for (const dy of [0, 44]) { c.beginPath(); c.moveTo(30, 58 + dy); c.lineTo(100, 58 + dy); c.lineTo(156, 28 + dy); c.lineTo(226, 28 + dy); c.stroke(); }
+  });
+  vDecal(g, logo, 26, 13, 0, 21, zf + 0.9);
+  return g;
+}
+
 /**
  * Skříň SilentiumPC Armis AR1: dims [hloubka, šířka, výška], čelo k +Z, deska u pravé bočnice (+X), zdroj nahoře.
  * layout = AR1_LAYOUT z katalogu (osy sestavy: x od pravé bočnice, y od zadní stěny, z od stolu), fan = ventilátor od výroby.
@@ -717,20 +769,19 @@ function atxCase([D, W, H], { layout: L, fan }) {
   const steel = std(0x15161a, { metalness: 0.45, roughness: 0.5 }), inner = std(0x1d1f23, { metalness: 0.5, roughness: 0.5 });
   const block = ([x, y, z, w, d, hh], mat) => slab(g, w, hh, d, mat, X(x + w / 2), z, Z(y + d / 2)); // kvádr v osách sestavy
   for (const x of [40, 150]) for (const y of [27, 305]) add(g, new THREE.CylinderGeometry(9, 9, L.feet, 24), M.plastic(), X(x), L.feet / 2, Z(y));
-  // plechové tělo: dno, strop, nosný plech desky, vnitřní čelo, koš na 3,5" disky, šachta 5,25"
+  // plechové tělo: dno, strop, nosný plech desky, koš na 3,5" disky, šachta 5,25"
   block([L.bulge, 0, y0, bw, L.bodyD, t], steel);
   block([L.bulge, 0, H - t, bw, L.bodyD, t], steel);
   block([L.tray - 1, t, y0 + t, 1, L.bodyD - t, h - 2 * t], inner);
-  block([L.tray, 317, y0 + t, W - L.bulge - L.tray, 1, h - 2 * t], inner);
   block(L.hdd, inner);
   block(L.odd, inner);
   // zadní stěna s otvory: zdroj, I/O desky 44,45 × 158,75 mm, ventilátor
-  const rect = (p, x0, x1, z0, z1) => { p.moveTo(X(x1), z0); p.lineTo(X(x0), z0); p.lineTo(X(x0), z1); p.lineTo(X(x1), z1); p.closePath(); return p; };
-  const s = rect(new THREE.Shape(), L.bulge, W - L.bulge, y0, H);
+  const rect = (x0, x1, z0, z1) => shapeOf(rectOf(X(x1), X(x0), z0, z1));
+  const s = rect(L.bulge, W - L.bulge, y0, H);
   const fr = fan.dims[0] / 2;
   s.holes.push(
-    rect(new THREE.Path(), 22, 159, L.psu.z + 3, L.psu.z + 84),
-    rect(new THREE.Path(), 22, 66.45, L.board.top - 160.75, L.board.top - 2),
+    rect(22, 159, L.psu.z + 3, L.psu.z + 84),
+    rect(22, 66.45, L.board.top - 160.75, L.board.top - 2),
     new THREE.Path().absarc(X(L.fan.x), L.fan.z, fr - 2, 0, Math.PI * 2, true),
   );
   add(g, new THREE.ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 40 }), steel, 0, 0, Z(0));
@@ -744,7 +795,6 @@ function atxCase([D, W, H], { layout: L, fan }) {
   block([134, -L.slotCover, 8, 41, L.slotCover, 160], steel);
   for (const x of [12, W - 12]) for (const z of [51, 356]) add(g, new THREE.CylinderGeometry(4.5, 4.5, 6, 20).rotateX(Math.PI / 2), M.plastic(), X(x), z, Z(-3));
   // plné plechové bočnice s vylisovaným osmihranem
-  const shapeOf = (pts) => new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b)));
   const [py, pz, ph, pv, cut] = [161, 203, 127, 160, 25]; // střed (y, z), půlrozměry, zkosení rohů
   const oct = shapeOf([[-ph + cut, -pv], [ph - cut, -pv], [ph, -pv + cut], [ph, pv - cut], [ph - cut, pv], [-ph + cut, pv], [-ph, pv - cut], [-ph, -pv + cut]]);
   for (const sx of [-1, 1]) {
@@ -752,36 +802,9 @@ function atxCase([D, W, H], { layout: L, fan }) {
     const e = add(g, new THREE.ExtrudeGeometry(oct, { depth: L.bulge - 3, bevelEnabled: true, bevelThickness: 3, bevelSize: 5, bevelOffset: -5, bevelSegments: 3 }), steel, sx * (bw / 2), pz, Z(py));
     e.rotation.y = sx * Math.PI / 2;
   }
-  // plastové čelo: plné, svisle kartáčované; vzduch jde jen síťkou po stranách
-  const brushed = canvasTex(512, 1024, (c, w, hh) => {
-    c.fillStyle = '#1b1c1f'; c.fillRect(0, 0, w, hh);
-    for (let i = 0; i < 900; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.16)'; c.fillRect((i * 197) % w, (i * 467) % hh, 1 + (i % 2), 90 + ((i * 53) % 260)); }
-  });
-  const fd = L.D - L.bodyD, zf = Z(L.D);
-  slab(g, bw, h, fd, M.black(), 0, y0, zf - fd / 2).material = [M.black(), M.black(), M.black(), M.black(), std(0xffffff, { map: brushed, roughness: 0.6 }), M.black()];
-  for (const sx of [-1, 1]) vDecal(g, hexMesh(64, 1024, 16), 21, 336, sx * (bw / 2 + 0.1), 212, zf - 18, sx * Math.PI / 2);
-  const trapezoid = (top, bottom, z0, z1) => add(g, new THREE.ExtrudeGeometry(shapeOf([[-bottom, z0], [bottom, z0], [top, z1], [-top, z1]]), { depth: 0.8, bevelEnabled: false }), M.satin(), 0, 0, zf);
-  slab(g, 154, 46, 0.2, M.hole(), 0, 314, zf + 0.1); // spára záslepky 5,25"
-  slab(g, 152, 44, 0.4, std(0xffffff, { map: brushed, roughness: 0.6 }), 0, 315, zf + 0.2);
-  // panel nahoře zleva: SD + microSD, 2× USB 3.0, sluchátka, mikrofon, vypínač, nad ním LED a reset
-  trapezoid(77, 58, 377, H - 1);
-  const zp = zf + 0.9, yp = H - 19;
-  slab(g, 28, 3, 0.4, M.hole(), -46, yp + 1, zp);
-  slab(g, 15, 2, 0.4, M.hole(), -43, yp - 4, zp);
-  for (const x of [-12.5, 5]) { slab(g, 6.5, 13, 0.4, M.steel(), x, yp - 6.5, zp); slab(g, 5, 11.4, 0.6, M.hole(), x, yp - 5.7, zp); }
-  for (const x of [20, 32.6]) { add(g, new THREE.TorusGeometry(2.6, 0.6, 8, 24), M.steel(), x, yp, zp); add(g, new THREE.CircleGeometry(2.1, 20), M.hole(), x, yp, zp + 0.1); }
-  add(g, new THREE.CylinderGeometry(8.5, 8.5, 1.6, 40).rotateX(Math.PI / 2), M.black(), 53.6, yp, zp);
-  add(g, new THREE.TorusGeometry(8.5, 0.4, 8, 40), M.silver(), 53.6, yp, zp + 0.7);
-  add(g, new THREE.TorusGeometry(2.6, 0.45, 8, 24, Math.PI * 1.6).rotateZ(Math.PI * 0.7), M.white(), 53.6, yp, zp + 0.9);
-  slab(g, 0.9, 3.4, 0.3, M.white(), 53.6, yp + 0.6, zp + 0.9);
-  for (const [x, mat] of [[48.6, M.white()], [58.6, M.hole()]]) add(g, new THREE.CircleGeometry(1.1, 16), mat, x, yp + 13, zp + 0.1);
-  // vyměnitelný díl dole se znakem SilentiumPC
-  trapezoid(70, 85, 6, 37);
-  const logo = canvasTex(256, 128, (c) => {
-    c.strokeStyle = '#8a8f96'; c.lineWidth = 20;
-    for (const dy of [0, 44]) { c.beginPath(); c.moveTo(30, 58 + dy); c.lineTo(100, 58 + dy); c.lineTo(156, 28 + dy); c.lineTo(226, 28 + dy); c.stroke(); }
-  });
-  vDecal(g, logo, 26, 13, 0, 21, zf + 0.9);
+  const front = atxFront(null, { layout: L });
+  front.position.z = Z(0);
+  g.add(front);
   return g;
 }
 
@@ -884,7 +907,7 @@ function gamepad([W, D, H]) {
   return new THREE.Group().add(pad);
 }
 
-const BUILDERS = { tower, tesla, shroudAdapter, blower, k620, cpu, rdimm, ssd25, psu, add2psu, epsCable, pwmController, syringe, fan120, chip, connector, crt, speakers, gamepad, m2ssd, udimm, boxCooler, mouse, usbMic, keyboard, monitor, gpu, atxCase, atxBoard };
+const BUILDERS = { tower, tesla, shroudAdapter, blower, k620, cpu, rdimm, ssd25, psu, add2psu, epsCable, pwmController, syringe, fan120, chip, connector, crt, speakers, gamepad, m2ssd, udimm, boxCooler, mouse, usbMic, keyboard, monitor, gpu, atxCase, atxFront, atxBoard };
 export const MODEL_KINDS = Object.keys(BUILDERS);
 
 /** Model jednoho kusu položky kusovníku (mm). */

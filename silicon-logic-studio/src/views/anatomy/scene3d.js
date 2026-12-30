@@ -65,12 +65,18 @@ export function buildAnatomyScene(project) {
     root.add(edges);
   }
   if (model.cutout) {
-    // výřez v čele: jantarový rámeček (zobrazený jen ve složeném stavu, stejně jako kolize)
-    const { y, box: [x0, x1, z0, z1] } = model.cutout;
+    // čelo skříně se skutečným otvorem, jeho okraj jantarově; při rozložení odjede dopředu
+    const { id, y, box, explode } = model.cutout, [x0, x1, z0, z1] = box;
+    const { layout } = bom.get(id).model;
     const amber = new THREE.MeshBasicMaterial({ color: 0xffa909, transparent: true, opacity: 0.9, depthWrite: false });
-    clash = new THREE.Group();
-    for (const b of [[x0, y, z0, x1 - x0, 1, 2], [x0, y, z1 - 2, x1 - x0, 1, 2], [x0, y, z0, 2, 1, z1 - z0], [x1 - 2, y, z0, 2, 1, z1 - z0]]) clash.add(boxMesh(b, amber));
-    root.add(clash);
+    const group = new THREE.Group();
+    const front = buildModel({ dims: null, model: { kind: 'atxFront', layout, cutout: box } });
+    place(front, ['-x', 'z', 'y'], [layout.bulge, layout.sheet, layout.feet]);
+    group.add(front);
+    for (const b of [[x0, y, z0 - 2, x1 - x0, 1, 2], [x0, y, z1, x1 - x0, 1, 2], [x0 - 2, y, z0 - 2, 2, 1, z1 - z0 + 4], [x1, y, z0 - 2, 2, 1, z1 - z0 + 4]]) group.add(boxMesh(b, amber));
+    group.userData.partId = id;
+    root.add(group);
+    parts.push({ id, key: 'front', group, explode: toThree(explode) });
   }
   if (model.clash) {
     // limit plné délky PCIe a přesah krytu + ventilátoru za něj (jen ve složeném stavu)

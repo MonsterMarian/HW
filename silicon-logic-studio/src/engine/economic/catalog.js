@@ -106,7 +106,7 @@ export const AR1_LAYOUT = {
   W: 191, D: 361, H: 415,
   slotCover: 7, // kryt šroubů záslepek vyčnívá za zadní stěnu (výrobce ho do hloubky 368 mm počítá)
   bulge: 6, feet: 5, // prolis každé bočnice (tělo je 179 mm široké), nožičky
-  tray: 14, bodyD: 330, // nosný plech desky; hloubka plechového těla, dál je plastové čelo
+  tray: 14, sheet: 317, bodyD: 330, // nosný plech desky; vnitřní plech čela; hloubka plechového těla, dál je plastové čelo
   board: { x: 21, y: 15, top: 317 }, // spodek PCB, hrana s I/O, horní hrana desky
   psu: { x: 15, y: 3, z: 321 }, // zdroj je nahoře, ventilátorem dolů
   fan: { x: 125, z: 246 },

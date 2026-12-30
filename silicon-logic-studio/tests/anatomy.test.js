@@ -33,6 +33,13 @@ test('ANATOMY: 2× P100 v Armis AR1 – koš na disky překáží spodní kartě
   const [, size, over] = cutout.note.match(/(\d+ × \d+ mm).*(~\d+ mm)/);
   assert.ok(note.includes(`výřez ${size}`) && note.includes(`přečnívají ${over}`), cutout.note);
   assert.ok(note.includes(`${Math.round(cutout.box[2])}–${Math.round(cutout.box[3])} mm nad stolem`), String(cutout.box));
+  // co čelem prochází, vejde se do otvoru
+  const [x0, x1, z0, z1] = cutout.box;
+  for (const { key, b } of parts.filter((p) => ['shroud', 'blower'].includes(p.id))) assert.ok(b[0] >= x0 && b[0] + b[3] <= x1 && b[2] >= z0 && b[2] + b[5] <= z1, key);
+});
+
+test('ANATOMY: rozložené díly mého PC (i s 2× P100) zůstanou nad stolem', () => {
+  for (const { key, b, explode } of [...myPcParts().parts, ...myPcP100Parts().parts]) assert.ok(b[2] + explode[2] >= 0, key);
 });
 
 test('ANATOMY: oba projekty mají výkres bez NaN, i rozložený', () => {

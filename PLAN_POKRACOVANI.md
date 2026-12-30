@@ -37,7 +37,7 @@ Hotovo 30. 12. 2026: **skříň** je SilentiumPC Armis AR1 (kusovník, nabídky,
 ## 3. MŮJ PC + 2× P100 (projekt 4) – dořešit podle zjištění
 
 - **Délka karet – rozhodnuto 11. 11. 2026, přepočteno 30. 12. 2026 pro Armis AR1:** do čela skříně se vyřízne otvor
-  121 × 109 mm (31–140 mm nad stolem), karty s krytem a 9733 přečnívají ~98 mm (ANATOMY: `cutout` v `myPcP100Parts`;
+  121 × 109 mm (31–140 mm nad stolem), karty s krytem a 9733 přečnívají ~98 mm (ANATOMY: `cutout` v `myPcP100Parts`, 3D čelo s otvorem `atxFront`;
   poznámka u skříně v `MY_PC_P100_ITEMS`, shodu čísel hlídá test). Spodní kartě překáží koš na 3,5" disky – ověřit,
   jestli jde vyndat. Při tomhle přesahu zvážit jinou skříň.
 - **Zdroj 1:** po ověření štítku přepočítat zátěž (dnes ~375 W z 600 W) a počet PCIe 6+2 kabelů pro redukci W1.

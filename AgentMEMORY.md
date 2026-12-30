@@ -333,3 +333,6 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
   i výřez pro P100; zdroj je nahoře, vzadu 1× 80 mm. V projektu 4 karty přečnívají ~98 mm a koš na 3,5" disky musí pryč
   (testy v `anatomy.test.js` hlídají kolize a shodu čísel s poznámkou). Web: díly `armis_ar1`, `case_fan_80`.
   Zdroj zůstal odhad (na skříni je nálepka Seasonic). 387/387 testů.
+- 2026-12-30 — „uaktualizuj i model se dvěma přidanými grafikami“ → projekt 4 v ANATOMY 3D má skutečné čelo Armis AR1 s otvorem
+  (`atxFront` v models.js, stejný model používá `atxCase` bez otvoru), pohled víc z boku; rozložená spodní P100 už nejde
+  pod stůl (AR1 má sloty níž než dřívější skříň, hlídá test). ECONOMIC nechává skříň celou = jak přijde z obchodu. 388/388 testů.

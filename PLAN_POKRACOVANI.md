@@ -21,10 +21,9 @@ a sestava v ANATOMY; z názvu zmizí „(ODHAD)“ a `dimsSrc` se přepíše na 
 
 | Komponenta | Dnes v projektu (odhad) | Potřebný údaj | Co se přestaví |
 | --- | --- | --- | --- |
-| **Zdroj** | Endorfy Vero L5 Bronze 600 W | štítek na boku zdroje | model zdroje, podobvod `mypc_psu` (topologie, výstupy, počet PCIe/SATA kabelů), výpočet zátěže v MŮJ PC + 2× P100 |
-| **Skříň** | Endorfy Signum 300 Air | logo / štítek | 3D skříň, ANATOMY sestava, max. délka karty (dnes 325 mm) a výška chladiče |
-| **Chladič CPU** | boxový Intel E97379-003 | pohled přes okno | model chladiče, ventilátor CPU_FAN (otáčky min/max) |
-| **Skříňové ventilátory** | 3 vpředu + 1 vzadu | spočítat, typ | `fan_case` v L1 schématu a 3D |
+| **Zdroj** | Endorfy Vero L5 Bronze 600 W (podle nálepky na skříni spíš Seasonic) | štítek na boku zdroje | model zdroje, podobvod `mypc_psu` (topologie, výstupy, počet PCIe/SATA kabelů), výpočet zátěže v MŮJ PC + 2× P100 |
+| **Chladič CPU** | boxový Intel E97379-003 | pohled po sundání bočnice | model chladiče, ventilátor CPU_FAN (otáčky min/max) |
+| **Skříňové ventilátory** | 1× 80 mm vzadu (od výroby) | spočítat, konektor | `fan_case` v L1 schématu a 3D |
 | **Čipy RAM** | výrobce neznámý | Thaiphoon Burner / HWiNFO (SPD) | podobvod `fury_module` a DRAM buňky |
 | **Paměti GDDR6X** | Micron MT61K256M32JE-19? | GPU-Z | podobvod `mypc_gpu_board` |
 | **VRM grafiky** | uP9512R? | foto PCB / teardown | podobvod `mypc_gpu_board` |
@@ -33,12 +32,14 @@ a sestava v ANATOMY; z názvu zmizí „(ODHAD)“ a `dimsSrc` se přepíše na 
 | **RAM: barva chladiče** | černá (FB) | pohled na moduly | 3D model `udimm` |
 | **Grafika: výstupy a 8 pin** | pořadí HDMI + 3× DP a poloha napájení odhad | pohled na kartu | 3D model `gpu` a piny v PCB |
 
+Hotovo 30. 12. 2026: **skříň** je SilentiumPC Armis AR1 (kusovník, nabídky, 3D model, ANATOMY, rešerše).
+
 ## 3. MŮJ PC + 2× P100 (projekt 4) – dořešit podle zjištění
 
-- **Délka karet – rozhodnuto 11. 11. 2026:** do čela skříně se vyřízne otvor ~121 × 109 mm ve výšce slotů (136–245 mm
-  nad dnem), v té výšce se sundá přední ventilátor, karty s krytem a 9733 přečnívají ~46 mm (ANATOMY: `cutout`
-  v `myPcP100Parts`, jantarový rámeček ve výkresu i 3D; poznámka u skříně v `MY_PC_P100_ITEMS`). Po ověření skříně
-  (bod 2) přepočítat rozměry výřezu.
+- **Délka karet – rozhodnuto 11. 11. 2026, přepočteno 30. 12. 2026 pro Armis AR1:** do čela skříně se vyřízne otvor
+  121 × 109 mm (31–140 mm nad stolem), karty s krytem a 9733 přečnívají ~98 mm (ANATOMY: `cutout` v `myPcP100Parts`;
+  poznámka u skříně v `MY_PC_P100_ITEMS`, shodu čísel hlídá test). Spodní kartě překáží koš na 3,5" disky – ověřit,
+  jestli jde vyndat. Při tomhle přesahu zvážit jinou skříň.
 - **Zdroj 1:** po ověření štítku přepočítat zátěž (dnes ~375 W z 600 W) a počet PCIe 6+2 kabelů pro redukci W1.
 - **BIOS:** ověřit, zda BIOS 3101 zvládne 2× 16 GB okno (BAR1) P100 s Above 4G Decoding; výsledek zapsat do kusovníku.
 
@@ -69,7 +70,7 @@ kvarkům. Zbývá jen to, co nejde bez údajů: zdroj mého PC (podle štítku),
 - Rozšířit registr o pasivní součástky, které dnes v modelech nejsou (kondenzátory, rezistory, cívky VRM, tlumivky) –
   u každé desky podle fotky / manuálu, se štítkem MODEL NENÍ, dokud nedostane model.
 - Doplnit rešerši tam, kde chybí (repro bez firem, myš bez časové osy, konkrétní fabriky čipů); po přestavbě dílů z bodu 2
-  přepsat rešerši pro skutečné modely (zdroj, skříň, chladič).
+  přepsat rešerši pro skutečné modely (zdroj, chladič).
 - Při změně přesnosti modelu (bod 2, plán NV1) přepsat `model` / `schema` u dílu v `parts.js`.
 
 ## 5. Údržba

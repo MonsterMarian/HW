@@ -77,7 +77,7 @@ const P100_PC_ITEMS = [
 ];
 
 // ---------------------------------------------------------------- projekt 3: můj PC (diagnostika Windows 10. 11. 2026)
-// Co software nevidí (skříň, zdroj, chladič, typ myši/mikrofonu), je ODHAD – seznam k opravě je v MujPC_odhady.md.
+// Co software nevidí (zdroj, chladič, typ myši/mikrofonu), je ODHAD – seznam k opravě je v MujPC_odhady.md.
 // Layout desky: ASUS manuál E13832 str. 1-1 (měřeno z vektorového výkresu, ±2 mm), [v od horní hrany, u od zadní hrany I/O].
 export const B360_LAYOUT = {
   holes: [[6.35, 33.02], [6.35, 165.1], [163.83, 10.16], [163.83, 165.1], [288.29, 10.16], [288.29, 165.1]], // otvory ATX F, J, C, H, A, G (palcový rastr)
@@ -99,6 +99,21 @@ export const B360_LAYOUT = {
   io: [['ps2', 2, 17, 33], ['dvi', 26, 57, 30], ['usb3', 63, 78, 15], ['hdmi', 83, 99, 12], ['usb31', 105, 121, 15], ['lan', 122, 141, 31], ['audio', 144, 157, 34]],
   chips: [{ v: 175, u: 22, s: 6 }, { v: 280, u: 22, s: 7 }, { v: 254, u: 14, s: 10 }, { v: 220, u: 20, s: 12 }, { v: 260, u: 179, s: 5 }], // RTL8111H, ALC887, ASM1083, Super I/O, BIOS
 };
+
+// Skříň SilentiumPC Armis AR1: vnější rozměry od výrobce, polohy uvnitř odměřené z jeho fotek (±5 mm).
+// Osy sestavy v mm: x od vnější hrany prolisu bočnice u desky, y od zadní stěny dopředu, z od stolu. Kvádr = [x, y, z, š, h, v].
+export const AR1_LAYOUT = {
+  W: 191, D: 361, H: 415,
+  slotCover: 7, // kryt šroubů záslepek vyčnívá za zadní stěnu (výrobce ho do hloubky 368 mm počítá)
+  bulge: 6, feet: 5, // prolis každé bočnice (tělo je 179 mm široké), nožičky
+  tray: 14, bodyD: 330, // nosný plech desky; hloubka plechového těla, dál je plastové čelo
+  board: { x: 21, y: 15, top: 317 }, // spodek PCB, hrana s I/O, horní hrana desky
+  psu: { x: 15, y: 3, z: 321 }, // zdroj je nahoře, ventilátorem dolů
+  fan: { x: 125, z: 246 },
+  hdd: [70, 184, 12, 108, 136, 58], // koš na 2× 3,5" dole vpředu
+  odd: [18, 256, 330, 154, 62, 70], // šachta 5,25"
+};
+export const CASE_FAN_80 = { dims: [80, 80, 25], model: { kind: 'fan120', marking: ['SILENTIUMPC', 'CASE FAN 80'], blades: 7, lead: false } };
 
 const MY_PC_ITEMS = [
   {
@@ -131,9 +146,9 @@ const MY_PC_ITEMS = [
     qty: 1, dims: [80.15, 22.15, 2.38], dimsSrc: 'ověřeno: Samsung datasheet', model: { kind: 'm2ssd', marking: ['SAMSUNG', '970 EVO Plus', 'NVMe M.2 · 500GB · MZ-V7S500'] },
   },
   {
-    id: 'my_case', name: 'Skříň Endorfy Signum 300 Air (ODHAD)', part: 'ATX midi tower, síťované čelo, tvrzené sklo vlevo, 4× Stratus 120 PWM (3 vpředu, 1 vzadu)',
-    qty: 1, dims: [413, 216, 447], dimsSrc: 'odhad: model skříně odhadnut; rozměry Endorfy datasheet (H 447 × Š 216 × H 413 mm), kryt zdroje neověřen', model: { kind: 'atxCase', fans: { front: 3, rear: 1 }, shroudH: 95, marking: 'ENDORFY' },
-    note: 'ODHAD – skříň software nevidí. Vejde se do ní karta do 325 mm a chladič do 161 mm.',
+    id: 'my_case', name: 'Skříň SilentiumPC Armis AR1', part: 'SPC173: kompaktní ATX tower, plechové bočnice, zdroj nahoře, 1× 80mm ventilátor vzadu (vpředu místo na 2× 120 mm), 2× USB 3.0, čtečka SD',
+    qty: 1, dims: [368, 191, 415], dimsSrc: 'ověřeno: silentiumpc.com (V 415 × Š 191 × H 368 mm); polohy uvnitř z fotek výrobce ±5 mm, poloha koše na disky napříč odhad', model: { kind: 'atxCase', layout: AR1_LAYOUT, fan: CASE_FAN_80 },
+    note: 'Určeno 30. 12. 2026 ze štítku (začíná kódem SPC173), pořadí portů na čele a změřených ~175 × 355 × 400 mm (bez prolisů bočnic a nožiček). Vejde se do ní karta do 320 mm, chladič do 159 mm a zdroj do 180 mm.',
   },
   {
     id: 'my_psu', name: 'Zdroj Endorfy Vero L5 Bronze 600 W (ODHAD)', part: 'ATX, 80+ Bronze, nemodulární, 120mm ventilátor, 1× EPS 4+4, 2× PCIe 6+2, 5× SATA',
@@ -202,7 +217,7 @@ const MY_PC_P100_ITEMS = [
   ...MY_PC_ITEMS.filter((it) => it.id !== 'my_gpu').map((it) => (
     it.id === 'my_mobo' ? { ...it, note: 'P100 #1 v PCIEX16_1 (x16 z CPU), P100 #2 v PCIEX16_2 (x4 z PCH, sdílí DMI s M.2_2). Obraz z HDMI desky (iGPU). V BIOSu: Above 4G Decoding = Enabled, Primary Display = iGPU. Zda BIOS 3101 zvládne 2× 16 GB okno (BAR1) P100, je neověřené.' }
       : it.id === 'my_psu' ? { ...it, note: 'Napájí systém + P100 #1 (oba PCIe 6+2 do redukce W1) a přes SATA spíná Add2PSU. Odhad zátěže ~375 W z 600 W; model zdroje je ODHAD, ověř štítek.' }
-        : it.id === 'my_case' ? { ...it, note: 'ODHAD skříně. Karta s krytem a 9733 sahá ~459 mm od zadního plechu, skříň má hloubku 413 mm (karta max. 325 mm) → v čele výřez ~121 × 109 mm ve výšce slotů (136–245 mm nad dnem) a v té výšce sundaný přední ventilátor; karty přečnívají ~46 mm.' }
+        : it.id === 'my_case' ? { ...it, note: 'Karta s krytem a 9733 sahá ~459 mm od zadní stěny, čelo je 361 mm od ní (karta max. 320 mm) → v čele výřez 121 × 109 mm ve výšce 31–140 mm nad stolem, karty přečnívají ~98 mm. Spodní P100 navíc koliduje s košem na 3,5" disky: koš musí pryč (zda je přišroubovaný, nebo nýtovaný, je neověřené).' }
           : it.id === 'my_cpu' ? { ...it, note: 'UHD 630 teď dává obraz (P100 video výstup nemá). 16 linek CPU jde celé do P100 #1.' } : it)),
   fromAiPc('p100', { note: 'Přesazené z AI PC. Napájení EPS 8 pin přes redukci, NE přímo PCIe kabelem (zkrat). Limit 150 W (nvidia-smi -pl 150) jako v AI PC.' }),
   fromAiPc('shroud'), fromAiPc('blower'),

@@ -454,10 +454,10 @@ def('va249_inside', 2, {
   ],
 });
 
-// ================================================================ ventilátor 4 pin (chladič Intel, Stratus)
+// ================================================================ ventilátor 4 pin (chladič Intel, skříň)
 def('pwm_fan_inside', 2, {
   name: 'Ventilátor 4 pin PWM — vnitřek',
-  subtitle: 'Intel 4-Wire PWM Fan Specification: 1 GND, 2 +12 V, 3 tacho (2 pulzy na otáčku, otevřený kolektor), 4 PWM 25 kHz s pull-upem ve ventilátoru. Uvnitř jednofázový BLDC: řadič s Hallovou sondou přepíná dvě cívky. E97379-003: 12 V, 1200–2500 ot/min, výrobce Delta / Foxconn / Nidec podle štítku (Intel); Stratus 120: 200–1400 ot/min. Typ řadiče neověřen.',
+  subtitle: 'Intel 4-Wire PWM Fan Specification: 1 GND, 2 +12 V, 3 tacho (2 pulzy na otáčku, otevřený kolektor), 4 PWM 25 kHz s pull-upem ve ventilátoru. Uvnitř jednofázový BLDC: řadič s Hallovou sondou přepíná dvě cívky. E97379-003: 12 V, 1200–2500 ot/min, výrobce Delta / Foxconn / Nidec podle štítku (Intel); Case Fan 80 ve skříni Armis AR1: 1600 ot/min ±10 %, počet vývodů konektoru neověřen. Typ řadiče neověřen.',
   components: [
     c('conn', 'CONN_FAN4', 'J1 4 PIN (CPU_FAN / CHA_FAN1)', 50, 60),
     blk('drv', 'ŘADIČ BLDC 1 FÁZE', 330, 60, ['+12V', 'GND', 'PWM', 'HALL'], ['CÍVKA A', 'CÍVKA B', 'TACHO'], 'TYP NEOVĚŘEN', 240, 130),

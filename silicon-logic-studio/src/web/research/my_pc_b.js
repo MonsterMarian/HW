@@ -27,8 +27,8 @@ const S = {
   upiIpo: 'https://www.taipeitimes.com/News/biz/archives/2022/01/14/2003771317',
   chipsCheese: 'https://old.chipsandcheese.com/2021/06/22/nvidias-ampere-process-technology-sunk-by-samsung/',
   jpr: 'https://www.techspot.com/news/109313-nvidia-hits-94-gpu-market-share-overall-shipments.html',
-  endorfyCase: 'https://endorfy.com/en/product/signum-300-air/',
-  endorfyFan: 'https://endorfy.com/en/product/stratus-120-pwm/',
+  ar1: 'https://www.silentiumpc.com/en/product/armis-ar1/',
+  ar1Launch: 'https://www.benchmark.pl/aktualnosci/silentiumpc-armis-ar1-ekonomiczna-obudowa-do-biura-cena.html',
   endorfyPsu: 'https://endorfy.com/en/product/vero-l5-bronze-600w/',
   endorfyBrand: 'https://www.eteknix.com/spc-gear-silentiumpc-rebrand-under-endorfy-name/',
   endorfyInterview: 'https://www.hwcooling.net/en/interview-why-endorfy-had-to-kill-silentiumpc/',
@@ -223,50 +223,47 @@ export default {
     market: null,
   },
 
-  signum300: {
-    checked: CHECKED,
+  armis_ar1: {
+    checked: '2026-12-30',
     supply: [
-      n('fe', 0, 'Železná ruda pro ocelový plech (obecně; typ skříně u uživatele jen odhad)', ['steel'], S.usgsAll, 'estimate', P.auFe),
-      n('sand', 0, 'Křemičitý písek pro tvrzené sklo bočnice', ['glass'], S.usgsAll, 'estimate'),
-      n('steel', 2, 'Ocelový plech skříně', ['asm'], S.endorfyCase, 'estimate'),
-      n('glass', 2, 'Tvrzené sklo bočnice', ['asm'], S.endorfyCase, 'estimate'),
-      n('fans', 3, 'Čtyři předinstalované ventilátory Stratus 120 PWM', ['asm'], S.endorfyCase, 'doc'),
-      n('asm', 4, 'Výroba a montáž v Asii (Endorfy uvádí návrh v Polsku, místo výroby neuvádí)', ['endorfy'], S.endorfyInterview, 'estimate'),
-      n('endorfy', 5, 'Endorfy Signum 300 Air (odhad typu skříně)', undefined, S.endorfyCase, 'doc'),
+      n('fe', 0, 'Železná ruda pro ocelový plech (obecně)', ['steel'], S.usgsAll, 'estimate', P.auFe),
+      n('steel', 2, 'Ocelový plech těla a bočnic (celá skříň váží 2,61 kg)', ['asm'], S.ar1, 'estimate'),
+      n('fan', 3, 'Jeden předinstalovaný ventilátor Case Fan 80 (1600 ot/min ±10 %)', ['asm'], S.ar1, 'doc'),
+      n('asm', 4, 'Výroba a montáž v Asii (návrh v Polsku; místo výroby této skříně neuvedeno)', ['spc'], S.endorfyInterview, 'estimate'),
+      n('spc', 5, 'SilentiumPC Armis AR1 (SPC173)', undefined, S.ar1, 'doc'),
     ],
     companies: [
-      { name: 'Endorfy (Cooling)', role: 'Polská značka, návrh a prodej skříně', country: 'PL', src: S.endorfyInterview, fact: 'doc' },
+      { name: 'SilentiumPC (dnes Endorfy)', role: 'Polská značka, návrh a prodej skříně', country: 'PL', src: S.ar1, fact: 'doc' },
     ],
     timeline: [
-      { date: '2022', text: 'Značka Endorfy nahradila SilentiumPC a SPC Gear.', src: S.endorfyBrand, fact: 'doc' },
-      { date: '2022-11-17', text: 'Rozhovor: produkty jsou navrženy v Polsku, výrobní objemy elektroniky ale zajišťuje Asie.', src: S.endorfyInterview, fact: 'doc' },
+      { date: '2018-05-15', text: 'Představena Armis AR1: levná skříň pro ATX desky s co nejmenšími rozměry.', src: S.ar1Launch, fact: 'doc' },
+      { date: '2022', text: 'Značku SilentiumPC nahradila značka Endorfy.', src: S.endorfyBrand, fact: 'doc' },
     ],
     bottlenecks: [
-      { title: 'Výroba mimo Evropu', text: 'Endorfy uvádí, že Evropa nedokáže konkurovat asijským výrobním objemům; dodávky závisí na asijských výrobcích. U uživatele je typ skříně jen odhad.', src: S.endorfyInterview, fact: 'estimate' },
+      { title: 'Výroba mimo Evropu', text: 'Endorfy uvádí, že Evropa nedokáže konkurovat asijským výrobním objemům; dodávky závisí na asijských výrobcích.', src: S.endorfyInterview, fact: 'estimate' },
     ],
     history: [],
     market: null,
   },
 
-  stratus120: {
-    checked: CHECKED,
+  case_fan_80: {
+    checked: '2026-12-30',
     supply: [
-      n('ree', 0, 'Vzácné zeminy pro magnet rotoru (obecně, NdFeB)', ['motor'], S.usgsRee, 'estimate', P.cnRee),
+      n('ree', 0, 'Magnetický materiál rotoru (obecně, složení neověřeno)', ['motor'], S.usgsRee, 'estimate', P.cnRee),
       n('cu', 0, 'Měď pro vinutí statoru', ['motor'], S.usgsAll, 'estimate', P.clCu),
-      n('motor', 3, 'Motor s ložiskem FDB (MTBF 80 000 h podle výrobce)', ['asm'], S.endorfyFan, 'doc'),
-      n('ic', 3, 'Řídicí obvod motoru a Hallův senzor (typ neověřen)', ['asm'], S.endorfyFan, 'estimate'),
-      n('asm', 4, 'Montáž ventilátoru v Asii (místo neuvedeno)', ['endorfy'], S.endorfyInterview, 'estimate'),
-      n('endorfy', 5, 'Endorfy Stratus 120 PWM (počet ve skříni je odhad)', undefined, S.endorfyFan, 'doc'),
+      n('motor', 3, 'Motor ventilátoru (typ ložiska neověřen)', ['asm'], S.ar1, 'estimate'),
+      n('ic', 3, 'Řídicí obvod motoru a Hallův senzor (typ neověřen)', ['asm'], S.ar1, 'estimate'),
+      n('asm', 4, 'Montáž ventilátoru v Asii (místo neuvedeno)', ['spc'], S.endorfyInterview, 'estimate'),
+      n('spc', 5, 'SilentiumPC Case Fan 80 (ve skříni Armis AR1)', undefined, S.ar1, 'doc'),
     ],
     companies: [
-      { name: 'Endorfy (Cooling)', role: 'Návrh a prodej ventilátoru, 200–1400 ot./min, PWM', country: 'PL', src: S.endorfyFan, fact: 'doc' },
+      { name: 'SilentiumPC (dnes Endorfy)', role: 'Ventilátor dodávaný se skříní, 80 mm, 1600 ot/min ±10 %', country: 'PL', src: S.ar1, fact: 'doc' },
     ],
     timeline: [
-      { date: '2022', text: 'Ventilátory Stratus převzaty pod značku Endorfy po zániku SilentiumPC.', src: S.endorfyBrand, fact: 'estimate' },
-      { date: '2022-11-17', text: 'Endorfy potvrzuje návrh v Polsku a výrobu v Asii.', src: S.endorfyInterview, fact: 'doc' },
+      { date: '2018-05-15', text: 'Uveden jako součást skříně Armis AR1.', src: S.ar1Launch, fact: 'estimate' },
     ],
     bottlenecks: [
-      { title: 'Magnety ze vzácných zemin', text: 'Těžbě a zpracování vzácných zemin dominuje Čína, na níž závisí magnety malých motorů.', src: S.usgsRee, fact: 'estimate' },
+      { title: 'Magnety ze vzácných zemin', text: 'Těžbě a zpracování vzácných zemin dominuje Čína; zda je tento ventilátor používá, je neověřené.', src: S.usgsRee, fact: 'estimate' },
     ],
     history: [],
     market: null,

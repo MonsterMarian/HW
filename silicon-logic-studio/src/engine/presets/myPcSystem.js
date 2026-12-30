@@ -25,7 +25,7 @@ export const MY_PC_SYSTEM = {
     c('gpu', 'MYPC_GPU', 'G1 ASUS Dual RTX 3060 Ti (PCIEX16_1)', 1100, 40, { drill: 'mypc_gpu_board' }),
     c('ssd', 'MYPC_SSD', 'SSD1 970 EVO Plus 500 GB (M.2_2)', 1100, 250, { drill: 'evo_plus_ssd' }),
     c('fan_cpu', 'MYPC_FAN', 'M1 chladič Intel E97379 (CPU_FAN)', 1100, 360, { drill: 'pwm_fan_inside', maxRpm: 2500, minRpm: 1200 }), // prodejci: 1200–2500 ot/min
-    c('fan_case', 'MYPC_FAN', 'M2 4× Stratus 120 (CHA_FAN1, odhad)', 1100, 470, { drill: 'pwm_fan_inside', maxRpm: 1400, minRpm: 200 }),
+    c('fan_case', 'MYPC_FAN', 'M2 Case Fan 80 (CHA_FAN1, zapojení odhad)', 1100, 470, { drill: 'pwm_fan_inside', maxRpm: 1600 }),
     c('mon', 'MYPC_MONITOR', 'MON1 ASUS VA249HE', 1450, 40, { drill: 'va249_inside' }),
     ...USB.map(([id, label, drill], i) => c(id, 'MYPC_USB_DEV', label, 1450, 140 + i * 90, { drill })),
     ...PROBES.map(([id, label], i) => c(id, 'PROBE', label, 1760, 40 + i * 66)),

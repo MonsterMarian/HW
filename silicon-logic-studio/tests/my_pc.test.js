@@ -26,7 +26,7 @@ test('tlačítko → PS_ON# 0 → zdroj, VRM, POST, grafika, monitor, SSD, USB a
   for (const id of ['st_cpu', 'st_gpu', 'obraz', 'st_ssd', 'st_kb', 'st_mouse', 'st_mic']) assert.equal(pr(e, id), 1, id);
   assert.equal(e.components.get('cpu').channels, 2, 'dual channel');
   assert.equal(pr(e, 'rpm_cpu'), 1200, '40 % z 2500 ot/min, ale ne pod minimem 1200');
-  assert.equal(pr(e, 'rpm_case'), 700);
+  assert.equal(pr(e, 'rpm_case'), 800, '50 % z 1600 ot/min');
   press(e, 0);
   assert.equal(pr(e, 'obraz'), 0);
 });

@@ -13,7 +13,7 @@ test('můj PC: díly z diagnostiky, odhady označené, 4× 8 GB RAM', () => {
   assert.equal(it('my_ram').qty, 4);
   assert.deepEqual(it('my_mobo').dims.slice(0, 2), [305, 221]);
   assert.deepEqual(it('my_gpu').dims, [230, 120, 42]);
-  for (const id of ['my_case', 'my_psu', 'my_cooler']) assert.match(it(id).dimsSrc, /^odhad/, id);
+  for (const id of ['my_psu', 'my_cooler']) assert.match(it(id).dimsSrc, /^odhad/, id);
   assert.ok(bom.every((i) => i.price), 'každý díl má aspoň jednu nabídku');
 });
 

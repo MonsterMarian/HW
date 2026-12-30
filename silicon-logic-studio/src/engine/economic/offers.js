@@ -192,12 +192,12 @@ export const OFFERS = {
     ],
   },
   my_case: {
-    note: 'ODHAD modelu skříně. Endorfy Signum 300 Air je běžná skříň s okem a 4 ventilátory, nová za 1 100–1 600 Kč.',
+    note: 'Armis AR1 se už nevyrábí a nové kusy došly; ceny jsou poslední známé (dohledáno 30. 12. 2026), použitá stála kolem 800 Kč.',
     offers: [
-      o('arvutitark.ee', 'ENDORFY Signum 300 Air', 'https://arvutitark.ee/en/pc-components/cases/obudowa-endorfy-signum-300-air-1168856', 45.25, 'EUR', 1102, 'nové', 'fetched'),
-      o('Datart', 'Case ENDORFY Signum 300 Air černá', 'https://www.datart.cz/case-endorfy-signum-300-air-ey2a005-cerna.html', 1129, 'CZK', 1129, 'nové', 'fetched'),
-      o('goodio.be', 'PC Case Endorfy Signum 300 Air with mesh front and glass', 'https://goodio.be/en/product/208684-pc-case-endorfy-signum-300-air-with-mesh-front-and-glass', 64.5, 'EUR', 1571, 'nové', 'fetched'),
-      o('Alza.cz', 'Endorfy Signum 300 Air Black', 'https://www.alza.cz/endorfy-signum-300-air-black-d7617312.htm', 2629, 'CZK', 2629, 'nové', 'snippet', 'cena z výpisu, nejspíš stará'),
+      o('JRC.cz', 'SilentiumPC Armis AR1', 'https://www.jrc.cz/SilentiumPC-Armis-AR1-p22117', 779, 'CZK', 779, 'použité', 'snippet', 'prodáno, referenční cena'),
+      o('PCV Computers', 'SilentiumPC skříň MiniT Armis AR1 Pure Black (SPC173)', 'https://www.pcvcomp.cz/default.asp?cls=stoitem&stiid=254697', 857, 'CZK', 857, 'nové', 'fetched', 'už není v nabídce'),
+      o('K24.cz', 'Silentiumpc Armis AR1 [SPC173]', 'https://www.k24.cz/product/488676/Silentiumpc_Armis_AR1_SPC173_.html', 894, 'CZK', 894, 'nové', 'snippet', 'archiv, prodej skončil'),
+      o('Softech.cz', 'SilentiumPC skříň MiniT Armis AR1 Pure Black (SPC173)', 'https://www.softech.cz/pocitacove-skrine/silentium-pc/1435800', 993, 'CZK', 993, 'nové', 'fetched', 'není skladem'),
     ],
   },
   my_psu: {

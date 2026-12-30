@@ -63,7 +63,7 @@ Po spuštění jsou nahoře v liště dva projekty a otevře se první:
 zda je rozměr ověřený ze zdroje, nebo odhad). Na stole je pravítko 30 cm a mřížka 10 cm. Dovnitř dílů se nevstupuje.
 Klik na díl nebo řádek kusovníku ukáže skutečné nabídky z e-shopů: přímé odkazy na produkt nebo inzerát, cenu
 v původní měně i v Kč (kurz ČNB), stav (nové / repas / použité) a zda byla cena přečtená přímo ze stránky, nebo
-jen z výpisu vyhledávače. Ceny jsou dohledané 10. 11. 2026 (spínač, lišty a krystal karty 11. 11.) v `src/engine/economic/offers.js` a časem zastarají.
+jen z výpisu vyhledávače. Ceny jsou dohledané 10. 11. 2026 (spínač, lišty a krystal karty 11. 11., skříň mého PC 30. 12.) v `src/engine/economic/offers.js` a časem zastarají.
 Kusovníky jsou v `src/engine/economic/catalog.js`, modely v `src/views/economic/models.js`.
 
 **ANATOMY (test)** má dva režimy: **3D MODEL** (přesné modely dílů z ECONOMIC natočené do skutečné polohy

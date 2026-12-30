@@ -137,7 +137,7 @@ export const MY_PC_DEVICES = {
     },
   },
 
-  // Ventilátor 4 pin (boxový Intel / skříňové Stratus): otáčky podle PWM, tacho
+  // Ventilátor 4 pin (boxový Intel / Case Fan 80 ve skříni): otáčky podle PWM, tacho
   MYPC_FAN: {
     meta: { ref: 'M', part: 'Ventilátor 4 pin PWM', pkg: 'FAN', offBoard: true, desc: '1 GND, 2 +12 V, 3 tacho (2 pulzy/ot.), 4 PWM 25 kHz. Bez PWM signálu běží naplno.' },
     pins: { inputs: { '1 GND': Z, '2 +12V': Z, '4 PWM': Z }, outputs: { '3 OT/MIN': 0 } },

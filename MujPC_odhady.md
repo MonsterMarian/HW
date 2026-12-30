@@ -5,7 +5,7 @@ Kusovník: `silicon-logic-studio/src/engine/economic/catalog.js` (`MY_PC_ITEMS`)
 Diagnostika proběhla 10. 11. 2026 přes Windows (WMI/CIM, PnP ID, EDID, nvidia-smi, šířka PCIe linek).
 
 **Až něco opravíš:** změň položku v `MY_PC_ITEMS` (`name`, `part`, `dims`, `dimsSrc`, `model`) a nabídky v `offers.js`.
-U skříně/zdroje/chladiče pak odstraň „(ODHAD)“ z názvu a `dimsSrc` přepiš z `odhad:` na `ověřeno:`.
+U zdroje/chladiče pak odstraň „(ODHAD)“ z názvu a `dimsSrc` přepiš z `odhad:` na `ověřeno:`.
 
 ## Zjištěno softwarem (jisté)
 
@@ -21,14 +21,22 @@ U skříně/zdroje/chladiče pak odstraň „(ODHAD)“ z názvu a `dimsSrc` př
 | Klávesnice | ASUS ROG Strix Flare (původní, Cherry MX) | USB 0B05:1875 |
 | USB audio | **mikrofon** (Windows ho vidí jen jako záznamové zařízení), čip C-Media 0D8C:0134 | USB ID, audio endpointy |
 
+## Zjištěno pohledem a metrem (30. 12. 2026)
+
+| Díl | Zjištěno | Jak |
+| --- | --- | --- |
+| Skříň | **SilentiumPC Armis AR1** (SPC173): 415 × 191 × 368 mm, zdroj nahoře, karta max. 320 mm, chladič 159 mm, zdroj 180 mm | štítek začíná kódem SPC173, porty na čele sedí s fotkou výrobce; změřeno ~400 × 175 × 355 mm bez nožiček a prolisů bočnic (tělo má podle fotek 179 mm) |
+
+Polohy uvnitř skříně jsou odměřené z fotek výrobce (`AR1_LAYOUT` v catalog.js, ±5 mm). Odhad je poloha koše na 3,5" disky napříč
+a to, jestli jde vyndat. Pro projekt MŮJ PC + 2× P100 je to důležité: koš překáží spodní kartě.
+
 ## Odhady – k opravě
 
 | Díl | Co je v projektu | Proč odhad | Jak zjistit |
 | --- | --- | --- | --- |
-| **Skříň** | Endorfy Signum 300 Air (síťka, sklo, 4× 120mm ventilátor) | skříň software nevidí; zvolena běžná skříň v ČR | logo na čele / štítek vzadu |
-| **Zdroj** | Endorfy Vero L5 Bronze 600 W (nemodulární) | zdroj software nevidí | štítek na boku zdroje |
-| **Chladič CPU** | boxový Intel E97379-003 (hliníkový, dodávaný k i7-9700) | software vidí jen 3 nepojmenovaná „chladicí zařízení“ | podívat se přes okno skříně |
-| Skříňové ventilátory | 3 vpředu + 1 vzadu (součást odhadnuté skříně) | počet nejde zjistit | spočítat |
+| **Zdroj** | Endorfy Vero L5 Bronze 600 W (nemodulární) | zdroj software nevidí; na skříni je nálepka „Powered by Seasonic“, takže je to **nejspíš Seasonic** | štítek na boku zdroje (nahoře ve skříni, po sundání bočnice) |
+| **Chladič CPU** | boxový Intel E97379-003 (hliníkový, dodávaný k i7-9700) | software vidí jen 3 nepojmenovaná „chladicí zařízení“ | sundat levou bočnici (skříň nemá okno) |
+| Skříňové ventilátory | 1× 80 mm vzadu, 1600 ot/min (od výroby), zapojený do CHA_FAN1 | jestli někdo přidal 120mm dopředu a jaký má konektor, nevím | spočítat, podívat se na konektor |
 | Grafika: OC / ne-OC | OC (DUAL-RTX3060TI-**O**8GD6X) | ne-OC verze vypadá stejně, VBIOS ukazuje na OC | štítek na kartě |
 | Grafika: pořadí výstupů a poloha 2× 8 pin | HDMI + 3× DP, napájení na horní hraně u konce | nenašel jsem foto/výkres | podívat se na kartu |
 | Monitor: rámeček a podstavec | podstavec Ø ~205 mm, kulatý | výrobce neuvádí | změřit |

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROJECTS } from '../src/engine/projects.js';
-import { anatomyFigure } from '../src/views/anatomy/figures.js';
+import { anatomyFigure, myPcParts, myPcP100Parts } from '../src/views/anatomy/figures.js';
 
 const [nv1, pc, my] = PROJECTS;
 
@@ -10,6 +10,29 @@ test('ANATOMY: můj PC – díly ve skříni, periferie mimo výkres, bez kolize
   assert.deepEqual(offFigure, ['my_monitor', 'my_keyboard', 'my_mouse', 'my_mic']);
   assert.equal(items.length, my.bom.length - 4);
   assert.doesNotMatch(svg, /plná délka PCIe/);
+});
+
+// kvádry b = [x, y, z, š, h, v]; dotyk do 1 mm není kolize
+const hit = (a, b) => [0, 1, 2].every((k) => Math.min(a.b[k] + a.b[k + 3], b.b[k] + b.b[k + 3]) - Math.max(a.b[k], b.b[k]) > 1);
+
+test('ANATOMY: skříň Armis AR1 – díly mého PC se vejdou a nekolidují', () => {
+  const { parts, shell } = myPcParts();
+  const [w, d, h] = [shell.W, shell.D, shell.H];
+  for (const { key, b } of parts) assert.ok(b[0] >= 0 && b[1] >= 0 && b[2] >= 0 && b[0] + b[3] <= w && b[1] + b[4] <= d && b[2] + b[5] <= h, `${key} je mimo skříň`);
+  const by = (key) => parts.find((p) => p.key === key);
+  // deska má krabici i s konektory, proto se s ní porovnává jen zdroj
+  for (const [a, b] of [['psu', 'board'], ['psu', 'odd'], ['psu', 'fan'], ['gpu', 'hdd'], ['cooler', 'fan'], ['cooler', 'gpu'], ['cooler', 'psu']]) assert.ok(!hit(by(a), by(b)), `${a} × ${b}`);
+});
+
+test('ANATOMY: 2× P100 v Armis AR1 – koš na disky překáží spodní kartě, čísla výřezu sedí s poznámkou v kusovníku', () => {
+  const hdd = myPcParts().parts.find((p) => p.key === 'hdd');
+  const { parts, cutout } = myPcP100Parts();
+  assert.ok(!parts.some((p) => p.key === 'hdd'));
+  assert.deepEqual(parts.filter((p) => p.id === 'p100').map((p) => hit(p, hdd)), [false, true]);
+  const note = PROJECTS[3].bom.find((i) => i.id === 'my_case').note;
+  const [, size, over] = cutout.note.match(/(\d+ × \d+ mm).*(~\d+ mm)/);
+  assert.ok(note.includes(`výřez ${size}`) && note.includes(`přečnívají ${over}`), cutout.note);
+  assert.ok(note.includes(`${Math.round(cutout.box[2])}–${Math.round(cutout.box[3])} mm nad stolem`), String(cutout.box));
 });
 
 test('ANATOMY: oba projekty mají výkres bez NaN, i rozložený', () => {

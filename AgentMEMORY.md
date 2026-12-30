@@ -99,7 +99,7 @@ vizualizace co nejpřesněji podle skutečného HW, spoje jako reálné zaříze
 ## Projekt MŮJ PC (2026-11-10, 1. fáze)
 - Uživatelův vlastní PC z diagnostiky Windows: `projects.js` id `mypc` (3. karta), `circuit: null`, pohledy ECONOMIC + ANATOMY.
   Kusovník `MY_PC_ITEMS` + `B360_LAYOUT` (polohy z manuálu E13832 ±2 mm) v catalog.js, nabídky `my_*` v offers.js.
-- Odhady (skříň Endorfy Signum 300 Air, zdroj Vero L5 600 W, chladič E97379-003, myš, mikrofon) jsou v `../MujPC_odhady.md`
+- Odhady (zdroj Vero L5 600 W, chladič E97379-003, myš, mikrofon) jsou v `../MujPC_odhady.md`
   – uživatel je chce časem opravit. USB audio 0D8C:0134 je MIKROFON (jen záznamový endpoint), ne sluchátka.
 - Nové modely v models.js: atxBoard (osa u = −Z, jinak by deska byla zrcadlově!), atxCase, gpu, udimm, m2ssd, boxCooler,
   keyboard (KB_ROWS 104 kláves), monitor, mouse, usbMic; psu/fan120/cpu dostaly parametry (marking, modular, ihs).
@@ -209,7 +209,7 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
 - Rychlost: viz „Stav a jak spustit“ (věrnost před rychlostí – každá hrana má vlastní krok). Web Worker by simulaci
   nezrychlil (jen odlehčil UI) → neděláno.
 - Pin vývody na pouzdrech = konvence (vstupy vlevo, výstupy vpravo), ne skutečný pinout; cesty nejsou layout Diamondu.
-- MŮJ PC: odhady k ověření štítkem (skříň, zdroj, chladič, ventilátory, výrobce čipů RAM/GDDR6X) – `../MujPC_odhady.md`.
+- MŮJ PC: odhady k ověření štítkem (zdroj, chladič, ventilátory, výrobce čipů RAM/GDDR6X) – `../MujPC_odhady.md`.
 - Lint: 0 chyb, 0 varování. Build: hlavní balík 519 kB, three.js v líně načítaném chunku (752 kB).
 
 ## Rozhodnutí a poznámky
@@ -328,3 +328,8 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
   malých součástek (mlcc, chip_resistor, al_elcap, tantalum, polymer_cap, inductor, crystal, connector, fan_cooler,
   thermal_pad) + 21 strojů s polem `model`; nové typy modelů v machineModels.js (injection, stamping, extruder,
   winder, tapecaster, kiln, laser, taping, autoclave, mixer). Vazba díl → postup: SMALL v `fab/index.js`.
+- 2026-12-30 — „napiš rozměry casu“ → fotky štítků → „přemodeluj“ → skříň je SilentiumPC Armis AR1 (štítek SPC173…), ne
+  Signum 300 Air. `AR1_LAYOUT` + `CASE_FAN_80` v catalog.js = jediný zdroj geometrie pro `atxCase` (models.js), ANATOMY
+  i výřez pro P100; zdroj je nahoře, vzadu 1× 80 mm. V projektu 4 karty přečnívají ~98 mm a koš na 3,5" disky musí pryč
+  (testy v `anatomy.test.js` hlídají kolize a shodu čísel s poznámkou). Web: díly `armis_ar1`, `case_fan_80`.
+  Zdroj zůstal odhad (na skříni je nálepka Seasonic). 387/387 testů.

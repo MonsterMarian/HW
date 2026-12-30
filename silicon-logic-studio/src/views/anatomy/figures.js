@@ -6,6 +6,7 @@ import {
   boxCorners, pathOf, ring as ringOn, lineOnTop,
 } from '../../vendor/anatomy/iso-kit.js';
 import { NV1_CARD, nv1CardOutline, componentDims, PX_PER_MM } from '../../engine/boardLayout.js';
+import { AR1_LAYOUT as AR1, CASE_FAN_80 } from '../../engine/economic/catalog.js';
 
 export const FIG_W = 1000, FIG_H = 680;
 const PCIE_FULL_LENGTH = 312; // mm, karta plné délky (PCI Express CEM), T5810 víc nepojme
@@ -72,18 +73,23 @@ export function pcParts() {
 }
 
 /**
- * Můj PC: skříň (odhad Endorfy Signum 300 Air) v řezu, deska ASUS PRIME B360-PLUS na stěně, díly na pozicích z manuálu.
- * Bod desky (v od horní hrany, u od zadní hrany, výška nad PCB) → sestava: x = 11,6 + výška, y = 15 + u, z = 422 − v.
+ * Můj PC: skříň SilentiumPC Armis AR1 v řezu, deska ASUS PRIME B360-PLUS na stěně, díly na pozicích z manuálu.
+ * Bod desky (v od horní hrany, u od zadní hrany, výška nad PCB) → sestava: x = bx + 1,6 + výška, y = by + u, z = top − v.
  */
 export function myPcParts() {
-  const W = 216, D = 413, H = 447;
-  const top = 422, by = 15, bx = 10; // horní hrana desky, zadní hrana desky, PCB na distančních sloupcích 6 mm
+  const { W, D, H, bulge, feet, tray, bodyD } = AR1;
+  const { x: bx, y: by, top } = AR1.board;
   const z = (v) => top - v, y = (u) => by + u;
   const BOARD = ['-z', 'x', '-y']; // osy modelu desky (v, nahoru, −u) → sestava
   const P = [];
-  P.push(part('my_case', 'floor', [0, 0, 0, W, D, 3], [0, 0, 0], { tone: 'mid', box: true }));
-  P.push(part('my_case', 'rear', [0, 0, 3, W, 3, H - 3], [0, 0, 0], { tone: 'mid', box: true }));
-  P.push(part('my_case', 'tray', [0, 3, 3, 4, D - 3, H - 3], [0, 0, 0], { tone: 'mid', box: true }));
+  const wall = (key, b, tone = 'mid') => P.push(part('my_case', key, b, [0, 0, 0], { tone, box: true }));
+  wall('floor', [bulge, 0, feet, W - 2 * bulge, D, 2]);
+  wall('rear', [bulge, 0, feet + 2, W - 2 * bulge, 2, H - feet - 2]);
+  wall('tray', [tray - 1, 2, feet + 2, 1, bodyD - 2, H - feet - 2]);
+  wall('hdd', AR1.hdd, 'lo');
+  wall('odd', AR1.odd, 'lo');
+  const [fd, , ft] = CASE_FAN_80.dims;
+  P.push(part('my_case', 'fan', [AR1.fan.x - fd / 2, 2, AR1.fan.z - fd / 2, fd, ft, fd], [0, 0, 0], { tone: 'lo', item: CASE_FAN_80, orient: ['-x', 'y', '-z'] }));
   P.push(part('my_mobo', 'board', [bx, by, top - 305, 36, 221, 305], [0, 0, 0], { orient: BOARD }));
   P.push(part('my_cpu', 'cpu', [bx + 4.5, y(108) - 18.75, z(86) - 18.75, 4.4, 37.5, 37.5], [140, 0, 40], { orient: BOARD }));
   P.push(part('my_cooler', 'cooler', [bx + 8.9, y(108) - 47.5, z(86) - 47.5, 48.7, 95, 95], [220, 0, 60], { orient: BOARD }));
@@ -91,16 +97,15 @@ export function myPcParts() {
   // grafika v PCIEX16_1 (v 182,8), chladičem dolů; SSD v M.2_2 (v 225, u 46–124) pod ní
   P.push(part('my_gpu', 'gpu', [bx + 4.6, 4, z(182.8) - 39, 120, 230, 42], [260, 40, -30], { orient: ['y', '-z', '-x'] }));
   P.push(part('my_ssd', 'ssd', [bx + 3.6, y(44), z(225) - 11, 2.38, 80.15, 22.15], [320, 0, -80], { orient: ['y', 'x', '-z'] }));
-  // zdroj dole vzadu ventilátorem dolů (kryt zdroje není kreslený)
-  P.push(part('my_psu', 'psu', [33, 6, 3, 150, 140, 87], [0, -40, -20], { orient: ['x', '-z', 'y'] }));
-  return { parts: P, shell: { W, D, H }, camera: [0.75, 0.5, -0.8] }; // 3D: pohled zepředu přes okno (three −Z = dopředu)
+  P.push(part('my_psu', 'psu', [AR1.psu.x, AR1.psu.y, AR1.psu.z, 150, 140, 87], [0, -40, 60], { orient: ['x', '-z', 'y'] }));
+  return { parts: P, shell: { W, D, H }, camera: [1.05, 0.7, -1.13] }; // 3D: pohled zepředu přes odkrytou levou bočnici (three −Z = dopředu)
 }
 
 /** Můj PC + 2× P100: sestava mého PC bez RTX 3060 Ti, P100 v PCIEX16_1 a PCIEX16_2, shroud + 9733 za koncem karet. */
 export function myPcP100Parts() {
   const base = myPcParts();
-  const top = 422, bx = 10, z = (v) => top - v;
-  const P = base.parts.filter((p) => p.id !== 'my_gpu');
+  const { x: bx, top } = AR1.board, z = (v) => top - v;
+  const P = base.parts.filter((p) => p.id !== 'my_gpu' && p.key !== 'hdd'); // koš na 3,5" disky stojí v cestě spodní P100
   [182.8, 243.6].forEach((v, i) => {
     const z0 = z(v) - 37;
     P.push(part('p100', `p100_${i}`, [bx + 4.6, 4, z0, 111.15, 267, 37], [260, 0, 40 - i * 80], { orient: CARD }));
@@ -116,10 +121,12 @@ export function myPcP100Parts() {
   P.push(part('eps_cable', 'eps0', [230, -150, 0, 50, 140, 15.1], [80, -40, 0], { orient: FLAT_TURNED }));
   P.push(part('eps_cable', 'eps1', [290, -150, 0, 50, 140, 15.1], [120, -40, 0], { orient: FLAT_TURNED }));
   P.push(part('paste', 'paste', [250, 20, 0, 15, 92, 15], [80, 0, 0], { round: 'x', orient: FLAT_TURNED }));
+  // karty s krytem a 9733 jsou delší než skříň: výřez v čele, kudy se prostrčí ven
+  const box = [bx, bx + 121, z(243.6) - 37 - 5, z(182.8) + 6];
+  const end = Math.max(...P.filter((p) => p.id === 'blower').map((p) => p.b[1] + p.b[4]));
   return {
     ...base, parts: P,
-    // karty s krytem a 9733 (~459 mm od zadního plechu) jsou delší než skříň (413 mm): výřez v čele, kudy prostrčí ven
-    cutout: { y: base.shell.D, box: [bx, bx + 121, z(243.6) - 37 - 5, z(182.8) + 6], note: 'VÝŘEZ V ČELE 121 × 109 mm · karty přečnívají ~46 mm' },
+    cutout: { y: base.shell.D, box, note: `VÝŘEZ V ČELE ${Math.round(box[1] - box[0])} × ${Math.round(box[3] - box[2])} mm · karty přečnívají ~${Math.round(end - base.shell.D)} mm` },
   };
 }
 

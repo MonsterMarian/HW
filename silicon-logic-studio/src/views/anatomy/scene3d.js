@@ -44,7 +44,7 @@ export function buildAnatomyScene(project) {
   const parts = [];
   for (const p of model.parts) {
     const g = new THREE.Group();
-    const item = bom.get(p.id);
+    const item = p.item || bom.get(p.id); // p.item = díl bez vlastního řádku kusovníku (ventilátor skříně)
     if (p.box) g.add(boxMesh(p.b, (CHASSIS_MAT[p.key] || CHASSIS_MAT.tray)())); // skříň = jednoduché desky
     else if (item) {
       const m = buildModel(p.freqHz ? { ...item, model: { ...item.model, freqHz: p.freqHz } } : item);

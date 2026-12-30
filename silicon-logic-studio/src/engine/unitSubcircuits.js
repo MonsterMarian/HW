@@ -735,7 +735,7 @@ def('spi_flash', {
 def('bldc_driver', {
   level: 3,
   name: 'Řadič jednofázového BLDC motoru ventilátoru',
-  subtitle: 'Obecná stavba řadiče ventilátoru (typ v E97379 / Stratus neověřen): Hallova sonda snímá polohu magnetu rotoru, komparátor podle ní přepíná proud mezi cívkami A a B (komutace), střída PWM ze 4. pinu zkracuje dobu sepnutí, výstup tacho dá 2 pulzy na otáčku (otevřený kolektor). Když se rotor zablokuje, ochrana vypne proud a zkouší znovu rozběh.',
+  subtitle: 'Obecná stavba řadiče ventilátoru (typ v E97379 / Case Fan 80 neověřen): Hallova sonda snímá polohu magnetu rotoru, komparátor podle ní přepíná proud mezi cívkami A a B (komutace), střída PWM ze 4. pinu zkracuje dobu sepnutí, výstup tacho dá 2 pulzy na otáčku (otevřený kolektor). Když se rotor zablokuje, ochrana vypne proud a zkouší znovu rozběh.',
   components: [
     blk('hall', 'HALLOVA SONDA + KOMPARÁTOR', 50, 50, [], ['POLOHA'], 'MAGNET ROTORU', 220, 80),
     blk('comm', 'KOMUTACE A / B', 330, 50, ['POLOHA', 'STŘÍDA'], ['SPÍNÁNÍ'], 'PODLE POLOHY ROTORU', 200, 80),

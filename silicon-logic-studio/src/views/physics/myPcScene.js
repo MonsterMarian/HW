@@ -4,7 +4,7 @@
 // Souřadnice: osa X = v (od horní hrany desky), osa Z = 110,5 − u (zadní I/O na +Z), Y nahoru; stejné měřítko jako karta NV1.
 import * as THREE from 'three';
 import { buildModel } from '../economic/models.js';
-import { MY_PC_BOM, P100_PC_BOM } from '../../engine/economic/catalog.js';
+import { CASE_FAN_80, MY_PC_BOM, P100_PC_BOM } from '../../engine/economic/catalog.js';
 import { PX_PER_MM } from '../../engine/boardLayout.js';
 import { BOARD_SCALE } from './boardScene.js';
 import { std, ribbonGeometry } from './common.js';
@@ -24,7 +24,6 @@ const SLOT_V = { gpu: 182.8, p100a: 182.8, p100b: 243.6 }; // karty ve slotech P
 const CARD_FAN = { bl1: 'p100a', bl2: 'p100b' }; // radiální 9733 na krytu (shroud) za koncem pasivní P100
 // karta ve slotu: kontakty dolů, záslepka u zadního plechu (+Z), chladič k dolní hraně desky (+X)
 const cardRot = (g) => g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -1, 0)));
-const FAN_CASE = { id: 'fan_case', dims: [120, 120, 25], model: { kind: 'fan120', marking: ['ENDORFY', 'STRATUS 120'], blades: 7 } };
 
 /** 3D model položky kusovníku v jednotkách scény (zabalený, ať jde otáčet kolem středu). */
 function model(item, rot = null) {
@@ -59,7 +58,7 @@ const DESK = {
 
 export function buildMyPcScene(ctx) {
   const { engine, group } = ctx;
-  const bom = new Map([...P100_PC_BOM, ...MY_PC_BOM].map((it) => [it.id, it]).concat([['fan_case', FAN_CASE]]));
+  const bom = new Map([...P100_PC_BOM, ...MY_PC_BOM].map((it) => [it.id, it]).concat([['fan_case', CASE_FAN_80]]));
   const objs = new Map();
   const add = (comp, obj) => {
     const b = new THREE.Box3().setFromObject(obj);

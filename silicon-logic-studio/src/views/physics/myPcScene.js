@@ -72,7 +72,7 @@ export function buildMyPcScene(ctx) {
     let obj = null;
     if (id === 'mb') obj = model(item); // deska: PCB od y = 0
     else if (id === 'cpu') obj = align(model(item), { cx: X(86), cz: Z(108), y0: (PCB + 3) * MM });
-    else if (id === 'fan_cpu') obj = align(model(item), { cx: X(86), cz: Z(108), y0: (PCB + 3 + 4.4 - 4) * MM }); // nožičky 4 mm pod základnou
+    else if (id === 'fan_cpu') obj = align(model(item), { cx: X(86), cz: Z(108 + 12.5), y0: (PCB + 3 + 4.4) * MM }); // střed žeber nad procesorem, ventilátor k pamětem
     else if (comp.type === 'MYPC_DIMM') {
       const [u0, , du] = ON_BOARD[id];
       obj = align(model(item, (g) => { g.rotation.x = Math.PI / 2; }), { cx: X(82.7), cz: Z(u0 + du / 2), y0: (PCB + 2) * MM }); // kontakty dolů do slotu

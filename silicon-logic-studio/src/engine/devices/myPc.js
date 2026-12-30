@@ -10,9 +10,9 @@ const at = (v, volts) => num(v) && Math.abs(v - volts) < 0.01;
 const VCORE = 1.2; // napětí jader i7-9700 ~1,19–1,21 V (změřeno 11. 11. 2026 LibreHardwareMonitorem při běžné zátěži; mění se s P-stavy)
 
 export const MY_PC_DEVICES = {
-  // Endorfy Vero L5 Bronze 600 W (ODHAD modelu): +5VSB pořád, ostatní větve až po PS_ON# = 0
+  // Seasonic S12II Bronze (výkon nepřečtený): +5VSB pořád, ostatní větve až po PS_ON# = 0
   MYPC_PSU: {
-    meta: { ref: 'PS1', part: 'Endorfy Vero L5 Bronze 600 W (odhad)', pkg: 'ATX', offBoard: true, desc: 'PS_ON# (pin 16) má pull-up na +5VSB; deska ho stáhne na COM a zdroj naběhne. PWR_OK (pin 8) až po ustálení větví. 1× EPS 4+4, 2× PCIe 6+2.' },
+    meta: { ref: 'PS1', part: 'Seasonic S12II Bronze', pkg: 'ATX', offBoard: true, desc: 'PS_ON# (pin 16) má pull-up na +5VSB; deska ho stáhne na COM a zdroj naběhne. PWR_OK (pin 8) až po ustálení větví. V grafice jsou zapojené 2× PCIe 8 pin; výkon zdroje (430/520/620 W) je na fotce nečitelný.' },
     pins: {
       inputs: { '16 PS_ON#': Z },
       outputs: {
@@ -137,7 +137,7 @@ export const MY_PC_DEVICES = {
     },
   },
 
-  // Ventilátor 4 pin (boxový Intel / Case Fan 80 ve skříni): otáčky podle PWM, tacho
+  // Ventilátor 4 pin (chladič CPU / Case Fan 80 ve skříni): otáčky podle PWM, tacho
   MYPC_FAN: {
     meta: { ref: 'M', part: 'Ventilátor 4 pin PWM', pkg: 'FAN', offBoard: true, desc: '1 GND, 2 +12 V, 3 tacho (2 pulzy/ot.), 4 PWM 25 kHz. Bez PWM signálu běží naplno.' },
     pins: { inputs: { '1 GND': Z, '2 +12V': Z, '4 PWM': Z }, outputs: { '3 OT/MIN': 0 } },

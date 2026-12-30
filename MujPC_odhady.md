@@ -27,20 +27,24 @@ U zdroje/chladiče pak odstraň „(ODHAD)“ z názvu a `dimsSrc` přepiš z `o
 | --- | --- | --- |
 | Skříň | **SilentiumPC Armis AR1** (SPC173): 415 × 191 × 368 mm, zdroj nahoře, karta max. 320 mm, chladič 159 mm, zdroj 180 mm | štítek začíná kódem SPC173, porty na čele sedí s fotkou výrobce; změřeno ~400 × 175 × 355 mm bez nožiček a prolisů bočnic (tělo má podle fotek 179 mm) |
 
-Polohy uvnitř skříně jsou odměřené z fotek výrobce (`AR1_LAYOUT` v catalog.js, ±5 mm). Odhad je poloha koše na 3,5" disky napříč
-a to, jestli jde vyndat. Pro projekt MŮJ PC + 2× P100 je to důležité: koš překáží spodní kartě.
+| Zdroj | **Seasonic S12II Bronze**, nahoře, ventilátorem dolů, 2× PCIe 8 pin do grafiky | nápis na boku (fotka otevřené skříně) |
+| Chladič CPU | **věž SilentiumPC**, 4 heatpipe, 120mm ventilátor k pamětem | znak na horní desce |
+| Přední ventilátor | **dokoupený 120mm RGB** zevnitř na čele, značka neznámá | fotka |
+| RAM: barva | černé HyperX | fotka |
+| Koš na 3,5" | jeden nízký koš (~38 mm) dole vpředu, prázdný | fotka |
+
+Polohy uvnitř skříně jsou odměřené z fotek (`AR1_LAYOUT` v catalog.js, ±5 mm, přední ventilátor ±15 mm).
 
 ## Odhady – k opravě
 
 | Díl | Co je v projektu | Proč odhad | Jak zjistit |
 | --- | --- | --- | --- |
-| **Zdroj** | Endorfy Vero L5 Bronze 600 W (nemodulární) | zdroj software nevidí; na skříni je nálepka „Powered by Seasonic“, takže je to **nejspíš Seasonic** | štítek na boku zdroje (nahoře ve skříni, po sundání bočnice) |
-| **Chladič CPU** | boxový Intel E97379-003 (hliníkový, dodávaný k i7-9700) | software vidí jen 3 nepojmenovaná „chladicí zařízení“ | sundat levou bočnici (skříň nemá okno) |
-| Skříňové ventilátory | 1× 80 mm vzadu, 1600 ot/min (od výroby), zapojený do CHA_FAN1 | jestli někdo přidal 120mm dopředu a jaký má konektor, nevím | spočítat, podívat se na konektor |
+| **Výkon zdroje** | neuvedený (S12II Bronze má verze 430, 520 a 620 W) | štítek je na fotce rozmazaný | přečíst štítek na boku zdroje |
+| Typ chladiče CPU | SilentiumPC Fera 3 HE1224 v2, 125 × 78 × 155 mm | na chladiči je jen znak značky | krabice, účtenka, nebo změřit výšku |
+| Skříňové ventilátory | 80 mm vzadu, 1600 ot/min, v CHA_FAN1; přední RGB není ve schématu | zapojení konektorů není na fotkách vidět | podívat se na konektory |
 | Grafika: OC / ne-OC | OC (DUAL-RTX3060TI-**O**8GD6X) | ne-OC verze vypadá stejně, VBIOS ukazuje na OC | štítek na kartě |
 | Grafika: pořadí výstupů a poloha 2× 8 pin | HDMI + 3× DP, napájení na horní hraně u konce | nenašel jsem foto/výkres | podívat se na kartu |
 | Monitor: rámeček a podstavec | podstavec Ø ~205 mm, kulatý | výrobce neuvádí | změřit |
-| RAM: barva chladiče | černá HyperX Fury (HX426C16FB2/8) | SPD kód je stejný pro černou/bílou/červenou | podívat se na moduly |
 | Klávesnice: spínače, opěrka | Cherry MX (barva neznámá), opěrka ~75 mm | USB ID je stejné pro všechny varianty | sundat klávesu / změřit opěrku |
 | **Myš** | obecná drátová RGB herní myš 122 × 68 × 36 mm | USB 30FA:1440 je čínský OEM „INSTANT“ prodávaný pod mnoha značkami | štítek na spodku myši |
 | **Mikrofon** | USB mikrofon na trojnožce typu TONOR TC-777 | 0D8C:0134 mají TONOR TC-777/TC310, Auna CM900 aj. | nápis na mikrofonu |
@@ -57,7 +61,7 @@ vnitřky dílů v `engine/myPcSubcircuits.js`. V popiscích bloků je u nejistý
 | Deska | rozdělení 6 fází VRM, řadič a MOSFETy; na které HSIO linky jsou M.2/sloty/LAN (Super I/O **ověřeno**: Nuvoton NCT6796D, chip ID 0xD423 – LibreHardwareMonitor 11. 11. 2026) | foto desky bez chladičů |
 | Grafika | VRM (~8–10 fází, uP9512R?), paměti 8× Micron MT61K256M32JE-19?, pořadí výstupů | GPU-Z (výrobce pamětí), foto PCB |
 | i7-9700 | 1,5 MB L3 na jádro (12 MB / 8). Napětí jader **změřeno** 1,19–1,21 V (LibreHardwareMonitor 11. 11. 2026) | – |
-| Zdroj | výrobce platformy, topologie, IC – pro Endorfy Vero L5 neexistuje teardown (a model je odhad) | štítek zdroje |
+| Zdroj | výkon, topologie měniče, IC (řada S12II má podle TechPowerUp skupinovou regulaci) | štítek zdroje |
 | SSD | počet pouzder NAND, typ DRAM, PMIC | – |
 | RAM | výrobce čipů (SK hynix / Micron) | Thaiphoon Burner nebo HWiNFO (SPD) |
 | Monitor | scaler, LED driver, deska zdroje, panel (AUO M238HVN01.0 je odhad) | – |

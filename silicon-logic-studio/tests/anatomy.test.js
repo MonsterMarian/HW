@@ -22,7 +22,7 @@ test('ANATOMY: skříň Armis AR1 – díly mého PC se vejdou a nekolidují', (
   for (const { key, b } of parts) assert.ok(b[0] >= 0 && b[1] >= 0 && b[2] >= 0 && b[0] + b[3] <= w && b[1] + b[4] <= d && b[2] + b[5] <= h, `${key} je mimo skříň`);
   const by = (key) => parts.find((p) => p.key === key);
   // deska má krabici i s konektory, proto se s ní porovnává jen zdroj
-  for (const [a, b] of [['psu', 'board'], ['psu', 'odd'], ['psu', 'fan'], ['gpu', 'hdd'], ['cooler', 'fan'], ['cooler', 'gpu'], ['cooler', 'psu']]) assert.ok(!hit(by(a), by(b)), `${a} × ${b}`);
+  for (const [a, b] of [['psu', 'board'], ['psu', 'odd'], ['psu', 'fan'], ['gpu', 'hdd'], ['cooler', 'fan'], ['cooler', 'gpu'], ['cooler', 'psu'], ['cooler', 'ram0'], ['fan_front', 'gpu'], ['fan_front', 'hdd'], ['fan_front', 'odd']]) assert.ok(!hit(by(a), by(b)), `${a} × ${b}`);
 });
 
 test('ANATOMY: 2× P100 v Armis AR1 – koš na disky překáží spodní kartě, čísla výřezu sedí s poznámkou v kusovníku', () => {

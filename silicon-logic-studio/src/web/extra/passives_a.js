@@ -261,7 +261,7 @@ export default [
     note: 'Blokování napájení řadiče, DRAM a NAND a vazba PCIe; typické, neověřeno.',
     sources: [W('Ceramic_capacitor'), CDR], model: NO_MODEL('samostatný 3D model není.'), schema: NO_SIM },
 
-  // ── Endorfy Vero L5 Bronze 600 W (sám zdroj je u uživatele odhad) ──────────────────────────────────
+  // ── Endorfy Vero L5 Bronze 600 W (alternativa, ve skříni uživatele není) ──────────────────────────────────
   { id: 'pas_vero_bulk', name: 'Bulk elektrolytický kondenzátor (~400 V)', kind: 'Pasivní', maker: 'Teapo (podle Endorfy)', in: 'vero_l5',
     qty: '1–2, neověřeno',
     note: 'Zásobník energie za PFC (~380 V DC); Endorfy uvádí kondenzátory Teapo 105 °C, hodnota a počet neověřeny.',
@@ -292,9 +292,8 @@ export default [
     sources: [W('Heat_sink')], model: NO_MODEL('vnitřek zdroje není modelovaný.'), schema: NO_SIM },
   { id: 'pas_vero_fan', name: 'Ventilátor Stratus 120 mm (FDB)', kind: 'Chlazení', maker: 'Endorfy', in: 'vero_l5',
     qty: '1',
-    note: 'Chladí zdroj; 120 mm s ložiskem FDB podle Endorfy, že jde o zdroj uživatele, je odhad.',
-    sources: [ENDORFY, ARVUTI, W('Computer_fan')], model: ['estimate', 'Mřížka ventilátoru v 3D modelu zdroje (odhad).'],
-    schema: ['partial', 'Blok VENTILÁTOR STRATUS 120 FDB ve schématu zdroje.'] },
+    note: 'Chladí zdroj; 120 mm s ložiskem FDB podle Endorfy.',
+    sources: [ENDORFY, ARVUTI, W('Computer_fan')], model: NO_MODEL('vnitřek zdroje není modelovaný.'), schema: NO_SIM },
   { id: 'pas_vero_cab', name: 'Pevné kabely (24 pin, EPS 4+4, 2× PCIe 6+2, 5× SATA, Molex)', kind: 'Konektor a kabel', maker: 'Endorfy', in: 'vero_l5',
     qty: '1 svazek',
     note: 'Nemodulární kabeláž; 2× PCIe 8 pin, 5× SATA a 1× Molex podle prodejce, EPS 4+4 podle kusovníku Studia, neověřeno na kusu.',

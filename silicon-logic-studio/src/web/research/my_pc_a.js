@@ -91,7 +91,7 @@ export default {
       { id: 'mb', stage: 3, name: 'ASUS PRIME B360-PLUS (Intel B360)', to: ['build'], src: S.mbdb, fact: 'doc' },
       { id: 'ram', stage: 3, name: 'Kingston HyperX Fury 8 GB DDR4-2666 (1Rx8)', to: ['build'], src: S.furyDs, fact: 'doc' },
       { id: 'gpu', stage: 3, name: 'ASUS Dual GeForce RTX 3060 Ti (GA104, Samsung 8 nm)', to: ['build'], src: S.gpuAsus, fact: 'doc' },
-      { id: 'cool', stage: 3, name: 'Boxový chladič Intel E97379-003 (typ odhadnut)', to: ['build'], src: S.coolGalaxus, fact: 'estimate' },
+      { id: 'cool', stage: 3, name: 'Věžový chladič SilentiumPC (typ Fera 3 odhadnut)', to: ['build'], src: 'https://www.ocinside.de/review/silentiumpc_fera_3_rgb/2/', fact: 'estimate' },
       { id: 'build', stage: 4, name: 'Montáž sestavy (CPU podporovaný deskou podle seznamu ASUS)', to: ['pc'], src: S.asusCpu, fact: 'estimate' },
       { id: 'pc', stage: 5, name: 'Vlastní sestava uživatele', src: S.asusCpu, fact: 'estimate' },
     ],

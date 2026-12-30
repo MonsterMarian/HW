@@ -6,7 +6,7 @@ import {
   boxCorners, pathOf, ring as ringOn, lineOnTop,
 } from '../../vendor/anatomy/iso-kit.js';
 import { NV1_CARD, nv1CardOutline, componentDims, PX_PER_MM } from '../../engine/boardLayout.js';
-import { AR1_LAYOUT as AR1, B360_LAYOUT, CASE_FAN_80 } from '../../engine/economic/catalog.js';
+import { AR1_LAYOUT as AR1, B360_LAYOUT, CASE_FAN_80, FRONT_FAN } from '../../engine/economic/catalog.js';
 
 export const FIG_W = 1000, FIG_H = 680;
 const PCIE_FULL_LENGTH = 312; // mm, karta plné délky (PCI Express CEM), T5810 víc nepojme
@@ -91,14 +91,15 @@ export function myPcParts() {
   wall('odd', AR1.odd, 'lo');
   const [fd, , ft] = CASE_FAN_80.dims;
   P.push(part('my_case', 'fan', [AR1.fan.x - fd / 2, 2, AR1.fan.z - fd / 2, fd, ft, fd], [0, 0, 0], { tone: 'lo', item: CASE_FAN_80, orient: ['-x', 'y', '-z'] }));
+  P.push(part('my_case', 'fan_front', [AR1.fanFront.x - 60, AR1.sheet - 25, AR1.fanFront.z - 60, 120, 25, 120], [0, 160, 0], { tone: 'lo', item: FRONT_FAN, orient: ['-x', 'y', '-z'] }));
   P.push(part('my_mobo', 'board', [bx, by, top - 305, 36, 221, 305], [0, 0, 0], { orient: BOARD }));
   P.push(part('my_cpu', 'cpu', [bx + 4.5, y(108) - 18.75, z(86) - 18.75, 4.4, 37.5, 37.5], [140, 0, 40], { orient: BOARD }));
-  P.push(part('my_cooler', 'cooler', [bx + 8.9, y(108) - 47.5, z(86) - 47.5, 48.7, 95, 95], [220, 0, 60], { orient: BOARD }));
+  P.push(part('my_cooler', 'cooler', [bx + 8.9, y(108) - 26.5, z(86) - 62.5, 155, 78, 125], [220, 0, 60], { orient: BOARD }));
   [164.2, 174, 183, 192.8].forEach((u, i) => P.push(part('my_ram', `ram${i}`, [bx + 4.6, y(u) - 3.54, z(82.7) - 66.7, 34.04, 7.08, 133.35], [150 + i * 20, 0, 30 + i * 10], { orient: ['z', 'y', '-x'] })));
   // grafika v PCIEX16_1 (v 182,8), chladičem dolů; SSD v M.2_2 (v 225, u 46–124) pod ní
   P.push(part('my_gpu', 'gpu', [bx + 4.6, 4, z(182.8) - 39, 120, 230, 42], [260, 40, -30], { orient: ['y', '-z', '-x'] }));
   P.push(part('my_ssd', 'ssd', [bx + 3.6, y(44), z(225) - 11, 2.38, 80.15, 22.15], [320, 0, -80], { orient: ['y', 'x', '-z'] }));
-  P.push(part('my_psu', 'psu', [AR1.psu.x, AR1.psu.y, AR1.psu.z, 150, 140, 87], [0, -40, 60], { orient: ['x', '-z', 'y'] }));
+  P.push(part('my_psu', 'psu', [AR1.psu.x, AR1.psu.y, AR1.psu.z, 150, 140, 86], [0, -40, 60], { orient: ['x', '-z', 'y'] }));
   return { parts: P, shell: { W, D, H }, camera: [1.05, 0.7, -1.13] }; // 3D: pohled zepředu přes odkrytou levou bočnici (three −Z = dopředu)
 }
 
@@ -106,7 +107,7 @@ export function myPcParts() {
 export function myPcP100Parts() {
   const base = myPcParts();
   const { x: bx, y: by, top } = AR1.board;
-  const P = base.parts.filter((p) => p.id !== 'my_gpu' && p.key !== 'hdd'); // koš na 3,5" disky stojí v cestě spodní P100
+  const P = base.parts.filter((p) => p.id !== 'my_gpu' && !['hdd', 'fan_front'].includes(p.key)); // koš a přední ventilátor stojí kartám v cestě
   const slots = B360_LAYOUT.slots.filter((s) => s.kind === 'x16');
   // redukce EPS: od konektoru na konci karty kolem její hrany k zásuvkám PCIe v mezeře u bočnice (vodiče ~70 mm)
   const wires = [

@@ -99,9 +99,9 @@ vizualizace co nejpřesněji podle skutečného HW, spoje jako reálné zaříze
 ## Projekt MŮJ PC (2026-11-10, 1. fáze)
 - Uživatelův vlastní PC z diagnostiky Windows: `projects.js` id `mypc` (3. karta), `circuit: null`, pohledy ECONOMIC + ANATOMY.
   Kusovník `MY_PC_ITEMS` + `B360_LAYOUT` (polohy z manuálu E13832 ±2 mm) v catalog.js, nabídky `my_*` v offers.js.
-- Odhady (zdroj Vero L5 600 W, chladič E97379-003, myš, mikrofon) jsou v `../MujPC_odhady.md`
+- Odhady (výkon zdroje S12II, typ chladiče SilentiumPC, myš, mikrofon) jsou v `../MujPC_odhady.md`
   – uživatel je chce časem opravit. USB audio 0D8C:0134 je MIKROFON (jen záznamový endpoint), ne sluchátka.
-- Nové modely v models.js: atxBoard (osa u = −Z, jinak by deska byla zrcadlově!), atxCase, gpu, udimm, m2ssd, boxCooler,
+- Nové modely v models.js: atxBoard (osa u = −Z, jinak by deska byla zrcadlově!), atxCase, gpu, udimm, m2ssd, towerCooler,
   keyboard (KB_ROWS 104 kláves), monitor, mouse, usbMic; psu/fan120/cpu dostaly parametry (marking, modular, ihs).
 - ANATOMY: `ASSEMBLIES` ve figures.js (p100pc, mypc), `p.box` = deska skříně, `model.camera` = směr kamery 3D (mypc zepředu).
 - 2. fáze HOTOVÁ: L1 `presets/myPcSystem.js` (simulované: tlačítko → Super I/O → PS_ON# → zdroj → PWR_OK → VRM → PLTRST# →
@@ -340,3 +340,6 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
   `cables` a `wire` (redukce zapojené v kartách) v `myPcP100Parts`, kresba v scene3d.js. Kabel 2. zdroje jde otvorem po záslepce 7. slotu.
   Oprava polohy: díly PC se ve 3D zarovnávají podle jmenovitých rozměrů (`place(…, dims)`), ne podle ouška záslepky a kabelů (karty byly
   o 11,5 mm vepředu, chladič CPU o 49 mm výš); `AR1_LAYOUT.board.y` 15 → 4 (ATX). Shroud má vybraný roh u EPS (tvar odhad). 389/389 testů.
+- 2026-12-30 — 3 fotky otevřené skříně → zdroj je Seasonic S12II Bronze (výkon nečitelný), chladič věž SilentiumPC (typ Fera 3 odhad), vpředu
+  dokoupený 120mm RGB ventilátor (`FRONT_FAN`), koš na disky nižší, RAM černé. Boxový Intel a Vero L5 zůstaly na webu jako alternativy
+  (`altOf`), ať platí jejich rešerše a pasiva.

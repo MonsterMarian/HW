@@ -454,10 +454,10 @@ def('va249_inside', 2, {
   ],
 });
 
-// ================================================================ ventilátor 4 pin (chladič Intel, skříň)
+// ================================================================ ventilátor 4 pin (chladič CPU, skříň)
 def('pwm_fan_inside', 2, {
   name: 'Ventilátor 4 pin PWM — vnitřek',
-  subtitle: 'Intel 4-Wire PWM Fan Specification: 1 GND, 2 +12 V, 3 tacho (2 pulzy na otáčku, otevřený kolektor), 4 PWM 25 kHz s pull-upem ve ventilátoru. Uvnitř jednofázový BLDC: řadič s Hallovou sondou přepíná dvě cívky. E97379-003: 12 V, 1200–2500 ot/min, výrobce Delta / Foxconn / Nidec podle štítku (Intel); Case Fan 80 ve skříni Armis AR1: 1600 ot/min ±10 %, počet vývodů konektoru neověřen. Typ řadiče neověřen.',
+  subtitle: 'Intel 4-Wire PWM Fan Specification: 1 GND, 2 +12 V, 3 tacho (2 pulzy na otáčku, otevřený kolektor), 4 PWM 25 kHz s pull-upem ve ventilátoru. Uvnitř jednofázový BLDC: řadič s Hallovou sondou přepíná dvě cívky. Fera 3 (typ chladiče odhad): 500–1600 ot/min; Case Fan 80 ve skříni Armis AR1: 1600 ot/min ±10 %, počet vývodů konektoru neověřen. Typ řadiče neověřen.',
   components: [
     c('conn', 'CONN_FAN4', 'J1 4 PIN (CPU_FAN / CHA_FAN1)', 50, 60),
     blk('drv', 'ŘADIČ BLDC 1 FÁZE', 330, 60, ['+12V', 'GND', 'PWM', 'HALL'], ['CÍVKA A', 'CÍVKA B', 'TACHO'], 'TYP NEOVĚŘEN', 240, 130),
@@ -513,21 +513,21 @@ def('mypc_mouse', 2, {
   ],
 });
 
-// ================================================================ zdroj Endorfy Vero L5 Bronze 600 W (odhad modelu)
+// ================================================================ zdroj Seasonic S12II Bronze (řada z fotky, výkon nepřečtený)
 def('mypc_psu', 2, {
-  name: 'Endorfy Vero L5 Bronze 600 W — bloky zdroje',
-  subtitle: 'Prodejci/tisk: 80+ Bronze, nemodulární, +12 V jedna větev 49 A (588 W), 3,3 V max. 97 W, aktivní PFC, DC-DC pro 5/3,3 V, kondenzátory Teapo 105 °C, ventilátor Stratus 120 FDB, ochrany OVP/UVP/OCP/SCP/OPP/SIP. Výrobce platformy, topologie hlavního měniče a typy IC NEOVĚŘENY (teardown ani Cybenetics neexistuje). Dole simulovaná logika zapnutí.',
+  name: 'Seasonic S12II Bronze — bloky zdroje',
+  subtitle: 'Seasonic a prodejci: 80+ Bronze, nemodulární, aktivní PFC, 120mm ventilátor, japonské kondenzátory; verze 520 W má +12 V na dvou větvích po 20 A a 3,3 V i 5 V po 24 A. TechPowerUp: platforma S12II má skupinovou regulaci (bez DC-DC). Výkon tvého kusu, topologie hlavního měniče a typy IC NEOVĚŘENY. Dole simulovaná logika zapnutí.',
   components: [
     blk('ac', 'AC VSTUP + EMI FILTR', 50, 50, [], ['AC'], '200–240 V, 5 A', 190, 70),
     blk('pfc', 'MŮSTEK + AKTIVNÍ PFC', 290, 50, ['AC'], ['~380 V DC'], 'ŘADIČ NEOVĚŘEN', 190, 80),
-    blk('bulk', 'BULK KONDENZÁTOR', 530, 50, ['~380 V DC'], ['DC'], 'TEAPO 105 °C · HODNOTA NEOVĚŘENA', 190, 70),
-    blk('main', 'HLAVNÍ MĚNIČ + TRAFO', 530, 150, ['DC', 'ŘÍZENÍ'], ['12 V AC'], 'TOPOLOGIE NEOVĚŘENA', 190, 90),
-    blk('r12', 'USMĚRNĚNÍ +12 V · 49 A', 770, 50, ['12 V AC'], ['+12V'], 'JEDNA VĚTEV 588 W', 170, 80),
-    blk('dcdc', 'DC-DC 12 → 5 / 3,3 V', 770, 150, ['+12V'], ['+5V', '+3,3V'], '3,3 V MAX. 97 W', 170, 80),
+    blk('bulk', 'BULK KONDENZÁTOR', 530, 50, ['~380 V DC'], ['DC'], 'JAPONSKÝ · HODNOTA NEOVĚŘENA', 190, 70),
+    blk('main', 'HLAVNÍ MĚNIČ + TRAFO', 530, 150, ['DC', 'ŘÍZENÍ'], ['SEKUNDÁR'], 'TOPOLOGIE NEOVĚŘENA', 190, 90),
+    blk('r12', 'USMĚRNĚNÍ +12 V', 770, 50, ['SEKUNDÁR'], ['+12V'], 'PROUD PODLE ŠTÍTKU', 170, 80),
+    blk('r5', 'USMĚRNĚNÍ +5 / +3,3 V', 770, 150, ['SEKUNDÁR'], ['+5V', '+3,3V'], 'SKUPINOVÁ REGULACE', 170, 80),
     blk('sb', 'POHOTOVOSTNÍ +5VSB', 290, 160, ['~380 V DC'], ['+5VSB'], 'BĚŽÍ I VE VYPNUTÉM PC', 190, 70),
-    blk('sup', 'SUPERVIZOR + OCHRANY', 290, 260, ['+5VSB', 'PS_ON#'], ['ŘÍZENÍ', 'PWR_OK'], 'OVP UVP OCP SCP OPP SIP', 210, 90),
-    blk('fan', 'VENTILÁTOR STRATUS 120 FDB', 530, 270, [], [], 'OTÁČKY PODLE ZÁTĚŽE', 190, 70),
-    blk('cab', 'KABELY (PEVNÉ)', 770, 250, ['+12V', '+5V', '+3,3V', 'PWR_OK'], [], '24P · EPS 4+4 · 2× PCIe 6+2 · 5× SATA · MOLEX', 170, 110),
+    blk('sup', 'SUPERVIZOR + OCHRANY', 290, 260, ['+5VSB', 'PS_ON#'], ['ŘÍZENÍ', 'PWR_OK'], 'OCHRANY NEOVĚŘENY', 210, 90),
+    blk('fan', 'VENTILÁTOR 120 mm', 530, 270, [], [], 'OTÁČKY PODLE ZÁTĚŽE', 190, 70),
+    blk('cab', 'KABELY (PEVNÉ)', 770, 250, ['+12V', '+5V', '+3,3V', 'PWR_OK'], [], '24P · EPS · 2× PCIe 8 PIN · SATA', 170, 110),
     inp('ps_on', 'PS_ON# Z DESKY', 40, 400), inp('ac_ok', 'AC V POŘÁDKU', 40, 470),
     c('inv', 'NOT', 'AKTIVNÍ V NULE', 180, 406),
     c('start', 'AND', 'SPUSŤ MĚNIČ', 300, 435),
@@ -535,7 +535,7 @@ def('mypc_psu', 2, {
   ],
   wires: [
     w('ac.AC', 'pfc.AC'), w('pfc.~380 V DC', 'bulk.~380 V DC'), w('pfc.~380 V DC', 'sb.~380 V DC'), w('bulk.DC', 'main.DC'),
-    w('main.12 V AC', 'r12.12 V AC'), w('r12.+12V', 'dcdc.+12V'), w('r12.+12V', 'cab.+12V'), w('dcdc.+5V', 'cab.+5V'), w('dcdc.+3,3V', 'cab.+3,3V'),
+    w('main.SEKUNDÁR', 'r12.SEKUNDÁR'), w('main.SEKUNDÁR', 'r5.SEKUNDÁR'), w('r12.+12V', 'cab.+12V'), w('r5.+5V', 'cab.+5V'), w('r5.+3,3V', 'cab.+3,3V'),
     w('sb.+5VSB', 'sup.+5VSB'), w('sup.ŘÍZENÍ', 'main.ŘÍZENÍ'), w('sup.PWR_OK', 'cab.PWR_OK'),
     w('ps_on.out', 'inv.in'), w('inv.out', 'start.a'), w('ac_ok.out', 'start.b'), w('start.out', 'run.in'),
   ],
@@ -652,7 +652,7 @@ const DRILLS = {
   pwm_fan_inside: { drv: 'bldc_driver', note: 'cell_lt' },
   mypc_keyboard: { usb: 'usb_fs_device', mcu: 'cortex_m0', mx: 'cell_decoder', led: 'cell_lt' },
   mypc_mouse: { usb: 'usb_fs_device', mcu: 'ADDER_8BIT', sensor: 'cell_aps', wheel: 'cell_quad', rgb: 'cell_lt' },
-  mypc_psu: { pfc: 'cell_buck', main: 'cell_buck', r12: 'cell_buck', dcdc: 'cell_buck', sb: 'cell_buck', sup: 'cell_lt', fan: 'cell_lt' },
+  mypc_psu: { pfc: 'cell_buck', main: 'cell_buck', r12: 'cell_buck', r5: 'cell_buck', sb: 'cell_buck', sup: 'cell_lt', fan: 'cell_lt' },
   evo_plus_ssd: { pwr: 'cell_buck', dram: 'ddr4_cells', nand: 'vnand_die', tw: 'cell_nand', therm: 'cell_lt' },
   phoenix_ctl: { host: 'nvme_host', cores: 'ADDER_8BIT', ftl: 'ssd_ftl', ecc: 'cell_parity', dramc: 'lpddr4_ctrl', ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => [`ch${i}`, 'nand_channel'])) },
   fury_module: { spd: 'spd_ee1004' },

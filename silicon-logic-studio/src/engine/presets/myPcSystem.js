@@ -18,13 +18,13 @@ export const MY_PC_SYSTEM = {
   prompt: 'Schéma celého PC: zdroj, ASUS PRIME B360-PLUS, i7-9700, 4× HyperX Fury, RTX 3060 Ti, 970 EVO Plus, ventilátory, monitor, USB periferie',
   components: [
     c('pwr_btn', 'INPUT', 'TLAČÍTKO POWER (PANEL)', 40, 40, { outputs: { out: 0 } }),
-    c('psu', 'MYPC_PSU', 'PS1 Endorfy Vero L5 600 W (odhad)', 40, 170, { drill: 'mypc_psu' }),
+    c('psu', 'MYPC_PSU', 'PS1 Seasonic S12II Bronze', 40, 170, { drill: 'mypc_psu' }),
     c('mb', 'MYPC_BOARD', 'MB1 ASUS PRIME B360-PLUS', 380, 40, { drill: 'mypc_board' }),
     c('cpu', 'MYPC_CPU', 'U1 Intel Core i7-9700', 760, 40, { drill: 'cfl_die' }),
     ...DIMMS.map(([id, , slot], i) => c(id, 'MYPC_DIMM', `${slot} HyperX Fury 8 GB`, 760, 230 + i * 80, { drill: 'fury_module' })),
     c('gpu', 'MYPC_GPU', 'G1 ASUS Dual RTX 3060 Ti (PCIEX16_1)', 1100, 40, { drill: 'mypc_gpu_board' }),
     c('ssd', 'MYPC_SSD', 'SSD1 970 EVO Plus 500 GB (M.2_2)', 1100, 250, { drill: 'evo_plus_ssd' }),
-    c('fan_cpu', 'MYPC_FAN', 'M1 chladič Intel E97379 (CPU_FAN)', 1100, 360, { drill: 'pwm_fan_inside', maxRpm: 2500, minRpm: 1200 }), // prodejci: 1200–2500 ot/min
+    c('fan_cpu', 'MYPC_FAN', 'M1 věž SilentiumPC 120 mm (CPU_FAN)', 1100, 360, { drill: 'pwm_fan_inside', maxRpm: 1600, minRpm: 500 }), // Fera 3 podle prodejců: 500–1600 ot/min
     c('fan_case', 'MYPC_FAN', 'M2 Case Fan 80 (CHA_FAN1, zapojení odhad)', 1100, 470, { drill: 'pwm_fan_inside', maxRpm: 1600 }),
     c('mon', 'MYPC_MONITOR', 'MON1 ASUS VA249HE', 1450, 40, { drill: 'va249_inside' }),
     ...USB.map(([id, label, drill], i) => c(id, 'MYPC_USB_DEV', label, 1450, 140 + i * 90, { drill })),

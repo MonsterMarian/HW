@@ -156,11 +156,11 @@ export const OFFERS = {
     ],
   },
   my_cooler: {
-    note: 'Boxové chladiče Intel E97379 se na Bazoši prodávají za 60–80 Kč.',
+    note: 'Fera 3 se už nevyrábí; použitá je na bazarech za 400–650 Kč, poslední nové kusy stály kolem 800 Kč (dohledáno 30. 12. 2026).',
     offers: [
-      o('Bazoš.cz', 'Chladič Intel pro patici LGA (hliníkový, bez P/N)', 'https://www.bazos.cz/inzerat/226255059/chladic-intel-pro-patici-lga.php', 60, 'CZK', 60, 'nové', 'snippet', 'cena z výpisu kategorie'),
-      o('Bazoš.cz', 'CPU chladiče Intel – E97379-001 / E97379-003 (Plzeň)', 'https://pc.bazos.cz/inzerat/225798178/cpu-chladice-intel-lga-1150-1155-1156.php', 70, 'CZK', 70, 'použité', 'fetched', 'E97379-003 za 70 Kč'),
-      o('Bazoš.cz', 'BOX chladič procesoru Intel pro patici LGA 115x/1200 – nový (E97379-003)', 'https://pc.bazos.cz/inzerat/226017459/box-chladic-procesoru-intel-pro-patici-lga-1155-novy.php', 80, 'CZK', 80, 'nové', 'fetched'),
+      o('Sbazar.cz', 'SilentiumPC Fera 3 HE1224 v2 (Beroun, s krabicí a nástavci)', 'https://www.sbazar.cz/lukaseek.8/detail/186970178-silentiumpc-fera-3-he1224-v2-chladic', 400, 'CZK', 400, 'použité', 'snippet'),
+      o('Bazoš.cz', 'Chladič Fera 3 HE1224 V2 (Praha 9)', 'https://pc.bazos.cz/inzerat/214980595/chladic-fera-3-he1224-v2.php', 450, 'CZK', 450, 'použité', 'snippet'),
+      o('Bazoš.cz', 'SilentiumPC Fera 3 HE1224 V2 (Třebíč)', 'https://pc.bazos.cz/inzerat/199666809/silentiumpc-fera-3-he1224-v2.php', 650, 'CZK', 650, 'použité', 'snippet', 'starý inzerát'),
     ],
   },
   my_ram: {
@@ -201,12 +201,10 @@ export const OFFERS = {
     ],
   },
   my_psu: {
-    note: 'ODHAD modelu zdroje. Endorfy Vero L5 Bronze 600 W stačí (karta 225 W + CPU 65 W), nový ~1 500 Kč.',
+    note: 'S12II Bronze se už neprodává jako nový; použitý 620W stojí na Bazoši kolem 800 Kč (dohledáno 30. 12. 2026). Který výkon máš, řekne štítek.',
     offers: [
-      o('Datart', 'ENDORFY Vero L5 600W Bronze černý', 'https://www.datart.cz/zdroj-endorfy-vero-l5-600w-bronze-ey7a005-cerny', 1479, 'CZK', 1479, 'nové', 'fetched', 'poslední kus'),
-      o('Alza.cz', 'Endorfy Vero L5 Bronze 600W', 'https://www.alza.cz/endorfy-vero-l5-bronze-600w-d7745637.htm', 1479, 'CZK', 1479, 'nové', 'snippet'),
-      o('arvutitark.ee', 'Endorfy Vero L5 Bronze 600W PSU', 'https://arvutitark.ee/ru/pc-components/power-supplies-psu/psu-endorfy-vero-l5-bronze-600-w-1248487', 67.5, 'EUR', 1644, 'nové', 'fetched'),
-      o('dateks.lv', 'Endorfy Vero L5 Bronze, 600W, 80PLUS Bronze', 'https://dateks.lv/en/cenas/psu-barosanas-bloki/969735-endorfy-vero-l5-bronze-600w-80plus-bronze', 67.6, 'EUR', 1647, 'nové', 'snippet'),
+      o('Bazoš.cz', 'SEASONIC S12II-620 Bronze (SS-620GB, Praha 10)', 'https://pc.bazos.cz/inzerat/227085771/seasonic-s12ii-620-bronze-ss-620gb-active-pfc-f3.php', 799, 'CZK', 799, 'použité', 'snippet'),
+      o('Bazoš.cz', 'Zdroj Seasonic S12II-620W 80Plus Bronze (Frýdek-Místek)', 'https://pc.bazos.cz/inzerat/158098699/zdroj-seasonic-s12ii-620w-80plus-bronze.php', 800, 'CZK', 800, 'použité', 'snippet', 'starý inzerát'),
     ],
   },
   my_monitor: {

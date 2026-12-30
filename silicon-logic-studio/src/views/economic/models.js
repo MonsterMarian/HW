@@ -419,8 +419,8 @@ function syringe([, D]) {
 }
 
 const FAN_HOLES = { 80: 71.5, 120: 105 }; // rozteč montážních otvorů podle velikosti rámu (mm)
-/** Skříňový ventilátor, výchozí Arctic P12 PWM PST: rám 120 × 120 × 25, 5 lopatek, 4 vzpěry, otvory Ø4,3; lead = kabel s PST zásuvkou. */
-function fan120([S, , T], { marking = ['ARCTIC', 'P12 PWM PST'], blades = 5, lead = true } = {}) {
+/** Skříňový ventilátor, výchozí Arctic P12 PWM PST: rám 120 × 120 × 25, 5 lopatek, 4 vzpěry, otvory Ø4,3; lead = kabel s PST zásuvkou, glow = barva svítícího prstence. */
+function fan120([S, , T], { marking = ['ARCTIC', 'P12 PWM PST'], blades = 5, lead = true, glow = null } = {}) {
   const g = new THREE.Group();
   const s = new THREE.Shape();
   const h = S / 2, c = 7, hp = FAN_HOLES[S] / 2, hub = S / 6;
@@ -435,6 +435,7 @@ function fan120([S, , T], { marking = ['ARCTIC', 'P12 PWM PST'], blades = 5, lea
   add(g, new THREE.CylinderGeometry(hub, hub, T - 4, 40), M.black(), 0, T / 2, 0);
   rotor(g, h - 6, blades, T / 2, 0, 0, std(0x1b1c1f, { roughness: 0.5 }));
   decal(g, label([{ text: marking[0], font: 'bold 56px Arial', color: '#d9dbde' }, { text: marking[1], font: '600 40px Arial', color: '#9a9ea3' }], 256, 256, { bg: '#16171a' }), hub * 1.5, hub * 1.5, 0, T - 2, 0);
+  if (glow !== null) for (const y of [2, T - 2]) add(g, new THREE.TorusGeometry(h - 4.5, 1.8, 10, 64).rotateX(Math.PI / 2), std(glow, { emissive: glow, emissiveIntensity: 1.2 }), 0, y, 0);
   if (!lead) return g;
   cable(g, [[h - 4, h - 12], [h + 30, h + 6], [h + 40, h - 60], [h + 18, -h + 10]], 1.3);
   slab(g, 13, 6.2, 10.3, M.black(), h + 16, 0, -h + 2);
@@ -495,37 +496,34 @@ function udimm([L, W, T], { marking = ['HyperX', 'FURY'], pcbH = 31.25, color = 
   return g;
 }
 
-/** Boxový chladič Intel: černý kryt ventilátoru, hliníková radiální žebra, 4 plastové nožičky (rozteč 75 mm), kabel 4 pin. */
-function boxCooler([D, , H], { core = 'copper' } = {}) {
+/** Znak SilentiumPC (dvě vlny), průhledné pozadí. */
+const spcLogo = () => canvasTex(256, 128, (c) => {
+  c.strokeStyle = '#8a8f96'; c.lineWidth = 20;
+  for (const dy of [0, 44]) { c.beginPath(); c.moveTo(30, 58 + dy); c.lineTo(100, 58 + dy); c.lineTo(156, 28 + dy); c.lineTo(226, 28 + dy); c.stroke(); }
+});
+
+/** Věžový chladič SilentiumPC: dims [šířka 125, hloubka 78 = žebra 53 + ventilátor 25, výška 155], ventilátor na -Z, 4 heatpipe do U. */
+function towerCooler([W, D, H]) {
   const g = new THREE.Group();
-  const finH = H - 18; // žebra pod ventilátorem
-  add(g, new THREE.CylinderGeometry(15, 15, 2.4, 32), core === 'copper' ? std(0xc77a3a, { metalness: 0.9, roughness: 0.3 }) : M.silver(), 0, 1.2, 0);
-  add(g, new THREE.CylinderGeometry(14, 14, finH, 32), core === 'copper' ? std(0xc77a3a, { metalness: 0.9, roughness: 0.3 }) : M.silver(), 0, finH / 2, 0);
-  const fin = new THREE.BoxGeometry(D / 2 - 16, finH - 2, 0.6);
-  fin.translate((D / 2 - 16) / 2 + 14, 0, 0);
+  const fanT = 25, finD = D - fanT, zc = fanT / 2, y0 = 38; // zc = střed žeber nad procesorem, y0 = spodek žeber
+  const copper = std(0xb87333, { metalness: 0.95, roughness: 0.28 });
+  slab(g, 44, 10, 40, M.silver(), 0, 0, zc);
+  slab(g, 88, 4, 16, M.steel(), 0, 10, zc); // příčka držáku
   const fins = [];
-  for (let i = 0; i < 50; i++) { const m = mat4(0, finH / 2 + 1, 0, (i / 50) * Math.PI * 2); m.multiply(new THREE.Matrix4().makeRotationY(0.35)); fins.push(m); }
-  g.add(instanced(fin, M.silver(), fins));
-  // kryt ventilátoru: čtverec se zkosenými rohy a kruhovým otvorem
-  const s = new THREE.Shape();
-  const h = D / 2, c = 14;
-  s.moveTo(-h + c, -h); s.lineTo(h - c, -h); s.lineTo(h, -h + c); s.lineTo(h, h - c); s.lineTo(h - c, h); s.lineTo(-h + c, h); s.lineTo(-h, h - c); s.lineTo(-h, -h + c); s.closePath();
-  s.holes.push(new THREE.Path().absarc(0, 0, h - 5, 0, Math.PI * 2, true));
-  const shroud = new THREE.ExtrudeGeometry(s, { depth: 16, bevelEnabled: false, curveSegments: 40 });
-  shroud.rotateX(-Math.PI / 2);
-  add(g, shroud, M.black(), 0, finH, 0);
-  rotor(g, h - 7, 7, finH + 9, 0, 0, std(0x1b1c1f, { roughness: 0.5 }), 0.4, 0.4);
-  decal(g, canvasTex(256, 256, (cx, w) => {
-    cx.fillStyle = '#e9e9e9'; cx.beginPath(); cx.arc(w / 2, w / 2, w / 2 - 4, 0, 7); cx.fill();
-    cx.fillStyle = '#0068b5'; cx.font = 'bold 72px Arial'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('intel', w / 2, w / 2);
-  }), 30, 30, 0, finH + 10.2, 0);
-  // nožičky: černé tělo + bílý zámek nahoře, rozteč 75 × 75 mm
-  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-    add(g, new THREE.CylinderGeometry(3.2, 3.2, finH + 6, 16), M.black(), x * 37.5, (finH + 6) / 2 - 4, z * 37.5);
-    add(g, new THREE.CylinderGeometry(3.4, 3.4, 4, 16), M.white(), x * 37.5, finH + 4, z * 37.5);
+  for (let y = y0; y < H - 4; y += 2.2) fins.push(mat4(0, y, zc));
+  g.add(instanced(new THREE.BoxGeometry(W - 6, 0.4, finD), M.silver(), fins));
+  slab(g, W, 2, finD, M.black(), 0, H - 3.5, zc);
+  // konce trubic prochází horní deskou (polohy z fotky)
+  for (const s of [-1, 1]) for (const [x, z] of [[20, 0], [33, 0], [41, -13], [41, 13]]) {
+    add(g, new THREE.CylinderGeometry(3, 3, H - y0 + 2, 16), copper, s * x, (H + y0 - 2) / 2, zc + z);
+    const low = new THREE.CatmullRomCurve3([[s * x, y0, zc + z], [s * x * 0.7, 18, zc + z * 0.7], [0, 6, zc + z * 0.6]].map((p) => new THREE.Vector3(...p)));
+    add(g, new THREE.TubeGeometry(low, 20, 3, 10), copper);
   }
-  cable(g, [[h - 8, -h + 20], [h + 20, -h + 10], [h + 40, -h - 10]], 1.3);
-  slab(g, 10, 6, 5, M.white(), h + 44, 0, -h - 14);
+  decal(g, spcLogo(), 34, 17, 0, H - 1.5, zc);
+  const fan = fan120([120, 120, fanT], { marking: ['SILENTIUMPC', '120 PWM'], blades: 7, lead: false });
+  fan.rotation.x = Math.PI / 2;
+  fan.position.set(0, H - 65, -D / 2);
+  g.add(fan);
   return g;
 }
 
@@ -751,11 +749,7 @@ function atxFront(_, { layout: L, cutout }) {
   // vyměnitelný díl dole se znakem SilentiumPC; výřez mu ukrojí horní roh
   const corner = cutout ? [[85 - 15 * (cutout[2] - 6) / 31, cutout[2]], [X(cutout[1]), cutout[2]], [X(cutout[1]), 37]] : [[70, 37]];
   plate([[-85, 6], [85, 6], ...corner, [-70, 37]]);
-  const logo = canvasTex(256, 128, (c) => {
-    c.strokeStyle = '#8a8f96'; c.lineWidth = 20;
-    for (const dy of [0, 44]) { c.beginPath(); c.moveTo(30, 58 + dy); c.lineTo(100, 58 + dy); c.lineTo(156, 28 + dy); c.lineTo(226, 28 + dy); c.stroke(); }
-  });
-  vDecal(g, logo, 26, 13, 0, 21, zf + 0.9);
+  vDecal(g, spcLogo(), 26, 13, 0, 21, zf + 0.9);
   return g;
 }
 
@@ -908,7 +902,7 @@ function gamepad([W, D, H]) {
   return new THREE.Group().add(pad);
 }
 
-const BUILDERS = { tower, tesla, shroudAdapter, blower, k620, cpu, rdimm, ssd25, psu, add2psu, epsCable, pwmController, syringe, fan120, chip, connector, crt, speakers, gamepad, m2ssd, udimm, boxCooler, mouse, usbMic, keyboard, monitor, gpu, atxCase, atxFront, atxBoard };
+const BUILDERS = { tower, tesla, shroudAdapter, blower, k620, cpu, rdimm, ssd25, psu, add2psu, epsCable, pwmController, syringe, fan120, chip, connector, crt, speakers, gamepad, m2ssd, udimm, towerCooler, mouse, usbMic, keyboard, monitor, gpu, atxCase, atxFront, atxBoard };
 export const MODEL_KINDS = Object.keys(BUILDERS);
 
 /** Model jednoho kusu položky kusovníku (mm). */

@@ -21,18 +21,18 @@ a sestava v ANATOMY; z názvu zmizí „(ODHAD)“ a `dimsSrc` se přepíše na 
 
 | Komponenta | Dnes v projektu (odhad) | Potřebný údaj | Co se přestaví |
 | --- | --- | --- | --- |
-| **Zdroj** | Endorfy Vero L5 Bronze 600 W (podle nálepky na skříni spíš Seasonic) | štítek na boku zdroje | model zdroje, podobvod `mypc_psu` (topologie, výstupy, počet PCIe/SATA kabelů), výpočet zátěže v MŮJ PC + 2× P100 |
-| **Chladič CPU** | boxový Intel E97379-003 | pohled po sundání bočnice | model chladiče, ventilátor CPU_FAN (otáčky min/max) |
-| **Skříňové ventilátory** | 1× 80 mm vzadu (od výroby) | spočítat, konektor | `fan_case` v L1 schématu a 3D |
+| **Zdroj** | Seasonic S12II Bronze, výkon neznámý | výkon ze štítku | podobvod `mypc_psu` (proudy větví), kusovník |
+| **Chladič CPU** | SilentiumPC, typ Fera 3 je odhad | typ nebo výška | rozměry `towerCooler`, otáčky CPU_FAN |
+| **Přední ventilátor** | 120mm RGB, jen v ANATOMY | kam je zapojený | ventilátor v L1 schématu |
 | **Čipy RAM** | výrobce neznámý | Thaiphoon Burner / HWiNFO (SPD) | podobvod `fury_module` a DRAM buňky |
 | **Paměti GDDR6X** | Micron MT61K256M32JE-19? | GPU-Z | podobvod `mypc_gpu_board` |
 | **VRM grafiky** | uP9512R? | foto PCB / teardown | podobvod `mypc_gpu_board` |
 | **Myš, mikrofon** | obecné modely (OEM 30FA:1440, C-Media 0D8C:0134) | štítek na spodku / nápis | kusovník, 3D modely, podobvody |
 | **Reproduktory / sluchátka** | nejsou v kusovníku | co je zapojené do zvukovky | nová položka + výstup ALC887 ve schématu |
-| **RAM: barva chladiče** | černá (FB) | pohled na moduly | 3D model `udimm` |
 | **Grafika: výstupy a 8 pin** | pořadí HDMI + 3× DP a poloha napájení odhad | pohled na kartu | 3D model `gpu` a piny v PCB |
 
-Hotovo 30. 12. 2026: **skříň** je SilentiumPC Armis AR1 (kusovník, nabídky, 3D model, ANATOMY, rešerše).
+Hotovo 30. 12. 2026: **skříň** je SilentiumPC Armis AR1 (kusovník, nabídky, 3D model, ANATOMY, rešerše); podle fotek otevřené
+skříně **zdroj** Seasonic S12II Bronze, **věžový chladič** SilentiumPC, přední 120mm RGB ventilátor, koš na disky, černé RAM.
 
 ## 3. MŮJ PC + 2× P100 (projekt 4) – dořešit podle zjištění
 

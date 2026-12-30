@@ -77,7 +77,7 @@ const P100_PC_ITEMS = [
 ];
 
 // ---------------------------------------------------------------- projekt 3: můj PC (diagnostika Windows 10. 11. 2026)
-// Co software nevidí (zdroj, chladič, typ myši/mikrofonu), je ODHAD – seznam k opravě je v MujPC_odhady.md.
+// Co software nevidí, je z fotek otevřené skříně (30. 12. 2026) nebo ODHAD – seznam k opravě je v MujPC_odhady.md.
 // Layout desky: ASUS manuál E13832 str. 1-1 (měřeno z vektorového výkresu, ±2 mm), [v od horní hrany, u od zadní hrany I/O].
 export const B360_LAYOUT = {
   holes: [[6.35, 33.02], [6.35, 165.1], [163.83, 10.16], [163.83, 165.1], [288.29, 10.16], [288.29, 165.1]], // otvory ATX F, J, C, H, A, G (palcový rastr)
@@ -110,10 +110,12 @@ export const AR1_LAYOUT = {
   board: { x: 21, y: 4, top: 317 }, // spodek PCB, hrana s I/O (z normy: čela portů 1,1 mm za hranou desky, ATX 2.x; sedí i sloty se záslepkami), horní hrana desky
   psu: { x: 15, y: 3, z: 321 }, // zdroj je nahoře, ventilátorem dolů
   fan: { x: 125, z: 246 },
-  hdd: [70, 184, 12, 108, 136, 58], // koš na 2× 3,5" dole vpředu
+  hdd: [70, 178, 7, 108, 138, 38], // koš na 3,5" disk dole vpředu (z fotek, ±5 mm)
+  fanFront: { x: 100, z: 125 }, // dokoupený 120mm ventilátor zevnitř na plechu čela (z fotek, ±15 mm)
   odd: [18, 256, 330, 154, 62, 70], // šachta 5,25"
 };
 export const CASE_FAN_80 = { dims: [80, 80, 25], model: { kind: 'fan120', marking: ['SILENTIUMPC', 'CASE FAN 80'], blades: 7, lead: false } };
+export const FRONT_FAN = { dims: [120, 120, 25], model: { kind: 'fan120', marking: ['RGB', '120 mm'], blades: 7, lead: false, glow: 0x2fd8e8 } }; // značka neznámá
 
 const MY_PC_ITEMS = [
   {
@@ -127,14 +129,14 @@ const MY_PC_ITEMS = [
     note: 'CPUID 906ED = jediný sSpec SRG13. Má integrovanou grafiku UHD 630 (monitor ale jede z RTX).',
   },
   {
-    id: 'my_cooler', name: 'Boxový chladič Intel E97379-003', part: 'Hliníkový radiální chladič s 90mm ventilátorem 4 pin PWM, push-pin úchyty 75 × 75 mm (dodáván k i7-9700 BOX)',
-    qty: 1, dims: [95, 95, 48.7], dimsSrc: 'odhad: výška 48,7 mm (Galaxus), průměr ~95 mm; model chladiče je ODHAD', model: { kind: 'boxCooler', core: 'alu' },
-    note: 'ODHAD – chladič software nezjistí. Pokud máš věžový chladič, oprav v MujPC_odhady.md.',
+    id: 'my_cooler', name: 'Věžový chladič SilentiumPC Fera 3 (typ ODHAD)', part: 'Jedna věž, 4 heatpipe, 120mm ventilátor 4 pin PWM (500–1600 ot/min), nahoře znak SilentiumPC',
+    qty: 1, dims: [125, 78, 155], dimsSrc: 'odhad: věž, znak, 4 heatpipe a 120mm ventilátor jsou z fotky, typ Fera 3 HE1224 v2 a jeho rozměry (inzerát) odhad', model: { kind: 'towerCooler' },
+    note: 'Na fotce z 30. 12. 2026 je věž SilentiumPC, ne boxový chladič Intel. Přesný typ pozná jen krabice nebo účtenka.',
   },
   {
     id: 'my_ram', name: 'Kingston HyperX Fury 8 GB DDR4-2666 CL16', part: 'KHX2666C16/8G (pravděpodobně HX426C16FB2/8, černý chladič), 1Rx8, 1,2 V; 4 kusy = 32 GB dual channel',
     qty: 4, dims: [133.35, 34.04, 7.08], dimsSrc: 'ověřeno: Kingston datasheet HX426C16FB2K2/16', model: { kind: 'udimm', marking: ['HyperX', 'FURY', 'HX426C16FB2/8 · 8GB DDR4-2666 CL16'] },
-    note: 'SPD kód je stejný pro černou, bílou i červenou verzi (FB/FW/FR) – barva chladiče je odhad.',
+    note: 'SPD kód je stejný pro černou, bílou i červenou verzi (FB/FW/FR); podle fotky jsou černé.',
   },
   {
     id: 'my_gpu', name: 'ASUS Dual GeForce RTX 3060 Ti OC 8 GB GDDR6X', part: 'DUAL-RTX3060TI-O8GD6X: GA104, 8 GB GDDR6X 19 Gb/s, boost 1 710 MHz, 200 W (NVIDIA), 2× 8 pin, HDMI 2.1 + 3× DP 1.4a',
@@ -146,14 +148,14 @@ const MY_PC_ITEMS = [
     qty: 1, dims: [80.15, 22.15, 2.38], dimsSrc: 'ověřeno: Samsung datasheet', model: { kind: 'm2ssd', marking: ['SAMSUNG', '970 EVO Plus', 'NVMe M.2 · 500GB · MZ-V7S500'] },
   },
   {
-    id: 'my_case', name: 'Skříň SilentiumPC Armis AR1', part: 'SPC173: kompaktní ATX tower, plechové bočnice, zdroj nahoře, 1× 80mm ventilátor vzadu (vpředu místo na 2× 120 mm), 2× USB 3.0, čtečka SD',
-    qty: 1, dims: [368, 191, 415], dimsSrc: 'ověřeno: silentiumpc.com (V 415 × Š 191 × H 368 mm); polohy uvnitř z fotek výrobce ±5 mm, poloha koše na disky napříč odhad', model: { kind: 'atxCase', layout: AR1_LAYOUT, fan: CASE_FAN_80 },
+    id: 'my_case', name: 'Skříň SilentiumPC Armis AR1', part: 'SPC173: kompaktní ATX tower, plechové bočnice, zdroj nahoře, 1× 80mm ventilátor vzadu, vpředu dokoupený 120mm RGB, 2× USB 3.0, čtečka SD',
+    qty: 1, dims: [368, 191, 415], dimsSrc: 'ověřeno: silentiumpc.com (V 415 × Š 191 × H 368 mm); polohy uvnitř z fotek ±5 mm', model: { kind: 'atxCase', layout: AR1_LAYOUT, fan: CASE_FAN_80 },
     note: 'Určeno 30. 12. 2026 ze štítku (začíná kódem SPC173), pořadí portů na čele a změřených ~175 × 355 × 400 mm (bez prolisů bočnic a nožiček). Vejde se do ní karta do 320 mm, chladič do 159 mm a zdroj do 180 mm.',
   },
   {
-    id: 'my_psu', name: 'Zdroj Endorfy Vero L5 Bronze 600 W (ODHAD)', part: 'ATX, 80+ Bronze, nemodulární, 120mm ventilátor, 1× EPS 4+4, 2× PCIe 6+2, 5× SATA',
-    qty: 1, dims: [150, 140, 87], dimsSrc: 'odhad: model zdroje odhadnut; rozměry Datart (150 × 140 × 87 mm)', model: { kind: 'psu', marking: ['ENDORFY', 'VERO L5 600W 80+ BRONZE'], modular: false },
-    note: 'ODHAD – zdroj software nevidí. Karta potřebuje 2× 8 pin (ASUS doporučuje 750W zdroj; 600 W na i7-9700 + 3060 Ti v praxi stačí).',
+    id: 'my_psu', name: 'Zdroj Seasonic S12II Bronze (výkon neznámý)', part: 'ATX, 80+ Bronze, nemodulární, 120mm ventilátor („Silent 12 cm fan series“), 2× PCIe 8 pin zapojené v grafice',
+    qty: 1, dims: [150, 140, 86], dimsSrc: 'odhad: řada zdroje je z fotky, rozměry běžné pro ATX', model: { kind: 'psu', marking: ['SEASONIC', 'S12II BRONZE'], modular: false },
+    note: 'Řada přečtená z fotky 30. 12. 2026, výkon (430, 520 nebo 620 W) je na ní rozmazaný – přečti ho ze štítku. ASUS ke kartě doporučuje 750 W.',
   },
   {
     id: 'my_monitor', name: 'ASUS VA249HE 23,8"', part: 'VA panel 1920 × 1080 @ 60 Hz, HDMI + VGA, stojan s náklonem (EDID AUS24C1, vyroben 2020)',
@@ -216,7 +218,7 @@ const fromAiPc = (id, extra = {}) => ({ ...P100_PC_ITEMS.find((it) => it.id === 
 const MY_PC_P100_ITEMS = [
   ...MY_PC_ITEMS.filter((it) => it.id !== 'my_gpu').map((it) => (
     it.id === 'my_mobo' ? { ...it, note: 'P100 #1 v PCIEX16_1 (x16 z CPU), P100 #2 v PCIEX16_2 (x4 z PCH, sdílí DMI s M.2_2). Obraz z HDMI desky (iGPU). V BIOSu: Above 4G Decoding = Enabled, Primary Display = iGPU. Zda BIOS 3101 zvládne 2× 16 GB okno (BAR1) P100, je neověřené.' }
-      : it.id === 'my_psu' ? { ...it, note: 'Napájí systém + P100 #1 (oba PCIe 6+2 do redukce W1) a přes SATA spíná Add2PSU. Odhad zátěže ~375 W z 600 W; model zdroje je ODHAD, ověř štítek.' }
+      : it.id === 'my_psu' ? { ...it, note: 'Napájí systém + P100 #1 (oba PCIe 6+2 do redukce W1) a přes SATA spíná Add2PSU. Odhad zátěže ~375 W; výkon zdroje ověř na štítku.' }
         : it.id === 'my_case' ? { ...it, note: 'Karta s krytem a 9733 sahá ~459 mm od zadní stěny, čelo je 361 mm od ní (karta max. 320 mm) → v čele výřez 121 × 109 mm ve výšce 31–140 mm nad stolem, karty přečnívají ~98 mm. Spodní P100 navíc koliduje s košem na 3,5" disky: koš musí pryč (zda je přišroubovaný, nebo nýtovaný, je neověřené).' }
           : it.id === 'my_cpu' ? { ...it, note: 'UHD 630 teď dává obraz (P100 video výstup nemá). 16 linek CPU jde celé do P100 #1.' } : it)),
   fromAiPc('p100', { note: 'Přesazené z AI PC. Napájení EPS 8 pin přes redukci, NE přímo PCIe kabelem (zkrat). Limit 150 W (nvidia-smi -pl 150) jako v AI PC.' }),

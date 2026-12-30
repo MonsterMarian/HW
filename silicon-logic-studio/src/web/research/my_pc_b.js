@@ -278,7 +278,7 @@ export default {
       n('cap', 3, 'Kondenzátory pro 105 °C', ['asm'], S.endorfyPsu, 'doc'),
       n('semi', 3, 'Výkonové polovodiče a řadiče PFC/PWM (typ neověřen)', ['asm'], S.endorfyPsu, 'estimate'),
       n('fan', 3, 'Ventilátor Stratus 120 mm s ložiskem FDB', ['asm'], S.endorfyPsu, 'doc'),
-      n('asm', 4, 'Montáž u OEM výrobce (neuveden; typ zdroje u uživatele je odhad)', ['endorfy'], S.endorfyInterview, 'estimate'),
+      n('asm', 4, 'Montáž u OEM výrobce (neuveden)', ['endorfy'], S.endorfyInterview, 'estimate'),
       n('endorfy', 5, 'Endorfy Vero L5 Bronze 600 W', undefined, S.endorfyPsu, 'doc'),
     ],
     companies: [
@@ -289,7 +289,7 @@ export default {
       { date: '2022-11-17', text: 'Endorfy uvádí návrh v Polsku a výrobu v Asii.', src: S.endorfyInterview, fact: 'doc' },
     ],
     bottlenecks: [
-      { title: 'Neznámý OEM', text: 'Výrobce platformy zdroje není veřejně uveden; typ zdroje u uživatele je navíc jen odhad podle štítku.', src: S.endorfyPsu, fact: 'estimate' },
+      { title: 'Neznámý OEM', text: 'Výrobce platformy zdroje není veřejně uveden.', src: S.endorfyPsu, fact: 'estimate' },
     ],
     history: [],
     market: null,

@@ -91,6 +91,16 @@ export default [
     note: '2× Xeon E5-2600 v3/v4, čipset C612, zdroj 850 nebo 1125 W (1450 W při vstupu nad 200 V). S 1125 W unese dvě karty po 300 W, tedy dvě P100 i bez přiškrcení.',
     sources: ['https://pcserverandparts.com/news/hp-z-workstation-generations-2026/', 'https://pcserverandparts.com/content/Spec%20Sheets/Workstations/HP/HP%20Z840/HP%20Z840%20Workstation%20QuickSpecs.pdf'] }),
 
+  // ── Dřívější odhady dílů mého PC, které vyvrátila fotka otevřené skříně (30. 12. 2026) ──────────────
+  a({ id: 'intel_box_cooler', name: 'Intel E97379-003 (boxový chladič)', kind: 'Chlazení', maker: 'Intel',
+    alt: `Dřívější odhad chladiče mého PC; ve skříni je věž SilentiumPC (${MY}).`, altOf: 'spc_fera3',
+    note: 'Hliníkový radiální chladič dodávaný k i7-9700 BOX, 4 pin PWM, úchyty 75 × 75 mm. Nižší a hlučnější než věž.',
+    sources: ['https://cpumedics.com/intel-e97379-003-cpu-heatsink-fan-cooler-for-intel-sockets-lga1150-lga1151-lga1155-lga1156'] }),
+  a({ id: 'vero_l5', name: 'Endorfy Vero L5 Bronze 600 W', kind: 'Napájení', maker: 'Endorfy',
+    alt: `Dřívější odhad zdroje mého PC; ve skříni je Seasonic S12II Bronze (${MY}).`, altOf: 's12ii',
+    note: '600 W, 80 PLUS Bronze, nemodulární, +12 V jedna větev 49 A, DC-DC pro 5 / 3,3 V, 87 × 140 × 150 mm.',
+    sources: ['https://endorfy.com/en/product/vero-l5-bronze-600w/'] }),
+
   // ── Napájení ────────────────────────────────────────────────────────────────────────────────────────
   a({ id: 'alt_rm850x', name: 'Corsair RM850x', kind: 'Napájení', maker: 'Corsair (výroba CWT)',
     alt: `Jeden silný zdroj místo Dell 685 W + Seasonic GX-650 + Add2PSU (${YT}, část 2.2).`, altOf: 'gx650',

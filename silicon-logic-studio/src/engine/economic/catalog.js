@@ -107,7 +107,7 @@ export const AR1_LAYOUT = {
   slotCover: 7, // kryt šroubů záslepek vyčnívá za zadní stěnu (výrobce ho do hloubky 368 mm počítá)
   bulge: 6, feet: 5, // prolis každé bočnice (tělo je 179 mm široké), nožičky
   tray: 14, sheet: 317, bodyD: 330, // nosný plech desky; vnitřní plech čela; hloubka plechového těla, dál je plastové čelo
-  board: { x: 21, y: 15, top: 317 }, // spodek PCB, hrana s I/O, horní hrana desky
+  board: { x: 21, y: 4, top: 317 }, // spodek PCB, hrana s I/O (z normy: čela portů 1,1 mm za hranou desky, ATX 2.x; sedí i sloty se záslepkami), horní hrana desky
   psu: { x: 15, y: 3, z: 321 }, // zdroj je nahoře, ventilátorem dolů
   fan: { x: 125, z: 246 },
   hdd: [70, 184, 12, 108, 136, 58], // koš na 2× 3,5" dole vpředu
@@ -221,7 +221,7 @@ const MY_PC_P100_ITEMS = [
           : it.id === 'my_cpu' ? { ...it, note: 'UHD 630 teď dává obraz (P100 video výstup nemá). 16 linek CPU jde celé do P100 #1.' } : it)),
   fromAiPc('p100', { note: 'Přesazené z AI PC. Napájení EPS 8 pin přes redukci, NE přímo PCIe kabelem (zkrat). Limit 150 W (nvidia-smi -pl 150) jako v AI PC.' }),
   fromAiPc('shroud'), fromAiPc('blower'),
-  fromAiPc('psu2', { note: 'Napájí jen P100 #2 a regulátor TD404 (2× 9733). Spíná ho Add2PSU ze SATA prvního zdroje.' }),
+  fromAiPc('psu2', { note: 'Napájí jen P100 #2 a regulátor TD404 (2× 9733). Spíná ho Add2PSU ze SATA prvního zdroje. Jeho kabel vede do skříně otvorem po záslepce 7. slotu.' }),
   fromAiPc('add2psu'), fromAiPc('eps_cable'), fromAiPc('pwm_ctrl'), fromAiPc('paste'),
 ];
 export const MY_PC_P100_BOM = withOffers(MY_PC_P100_ITEMS);

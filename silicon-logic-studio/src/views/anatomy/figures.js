@@ -6,7 +6,7 @@ import {
   boxCorners, pathOf, ring as ringOn, lineOnTop,
 } from '../../vendor/anatomy/iso-kit.js';
 import { NV1_CARD, nv1CardOutline, componentDims, PX_PER_MM } from '../../engine/boardLayout.js';
-import { AR1_LAYOUT as AR1, CASE_FAN_80 } from '../../engine/economic/catalog.js';
+import { AR1_LAYOUT as AR1, B360_LAYOUT, CASE_FAN_80 } from '../../engine/economic/catalog.js';
 
 export const FIG_W = 1000, FIG_H = 680;
 const PCIE_FULL_LENGTH = 312; // mm, karta plné délky (PCI Express CEM), T5810 víc nepojme
@@ -17,6 +17,7 @@ const part = (id, key, b, explode = [0, 0, 0], extra = {}) => ({ id, key, b, exp
 // orient = kam míří osy 3D modelu z ECONOMIC (X, Y, Z; Y nahoru) v osách sestavy (x, y, z; z nahoru).
 // Karta v towerech: kontakty (+Z modelu) k desce (-x), záslepka (-X) dozadu (-y), chladič (+Y) dolů (-z).
 const CARD = ['y', '-z', '-x'];
+const PCB_UP = 2.3; // střed desky P100 pod zadní stranou karty (models.js tesla), ten leží v ose slotu
 const FLAT = ['x', 'z', '-y']; // díl ležící na stole tak, jak ho kreslí ECONOMIC
 const FLAT_TURNED = ['-y', 'z', '-x']; // totéž otočené o 90° (délka podél y)
 
@@ -104,28 +105,53 @@ export function myPcParts() {
 /** Můj PC + 2× P100: sestava mého PC bez RTX 3060 Ti, P100 v PCIEX16_1 a PCIEX16_2, shroud + 9733 za koncem karet. */
 export function myPcP100Parts() {
   const base = myPcParts();
-  const { x: bx, top } = AR1.board, z = (v) => top - v;
+  const { x: bx, y: by, top } = AR1.board;
   const P = base.parts.filter((p) => p.id !== 'my_gpu' && p.key !== 'hdd'); // koš na 3,5" disky stojí v cestě spodní P100
-  [182.8, 243.6].forEach((v, i) => {
-    const z0 = z(v) - 37;
-    P.push(part('p100', `p100_${i}`, [bx + 4.6, 4, z0, 111.15, 267, 37], [260, 0, 60 - i * 80], { orient: CARD }));
-    P.push(part('shroud', `shroud_${i}`, [bx + 4.6, 271, z0, 111.15, 91, 37], [260, 90, 60 - i * 80], { tone: 'mid', orient: CARD }));
-    P.push(part('blower', `blower_${i}`, [bx + 12, 362, z0 + 2, 94, 97, 33], [260, 190, 60 - i * 80], { orient: CARD,
+  const slots = B360_LAYOUT.slots.filter((s) => s.kind === 'x16');
+  // redukce EPS: od konektoru na konci karty kolem její hrany k zásuvkám PCIe v mezeře u bočnice (vodiče ~70 mm)
+  const wires = [
+    { turn: [[134, 316, 6], [152, 312, 20], [160, 296, 34]], sockets: [[161, 274, 54], [161, 293, 54]], axis: 'z' }, // nahoru ke zdroji ve skříni
+    { turn: [[136, 317, -5], [154, 310, -23], [158, 292, -42]], sockets: [[148.5, 270, -47], [167.5, 270, -47]], axis: 'y' }, // dolů pod kartu
+  ];
+  const joints = [];
+  slots.forEach((s, i) => {
+    const zs = top - s.v, z0 = zs + PCB_UP - 37, explode = [260, 0, 60 - i * 60];
+    P.push(part('p100', `p100_${i}`, [bx + 4.6, 4, z0, 111.15, 267, 37], explode, { orient: CARD }));
+    P.push(part('shroud', `shroud_${i}`, [bx + 4.6, 271, z0, 111.15, 91, 37], [260, 90, explode[2]], { tone: 'mid', orient: CARD }));
+    P.push(part('blower', `blower_${i}`, [bx + 12, 362, z0 + 2, 94, 97, 33], [260, 190, explode[2]], { orient: CARD,
       lines: (pr, o) => lineSvg(ringOn(o[0] + 50, o[1] + 50, 30, o[2] + 33, pr, 40), { tone: 'mid' }),
     }));
+    // EPS konektor na konci karty, zástrčka redukce na něm
+    const eps = [bx + 4.6 + 99.15, 285, zs - 5.6], { turn, sockets, axis } = wires[i];
+    const at = ([x, y, dz]) => [x, y, eps[2] + dz];
+    const plug = axis === 'z' ? [15, 18, 20] : [18, 20, 15];
+    const boxes = sockets.map(at).map((c) => [...c.map((v, k) => v - plug[k] / 2), ...plug]);
+    P.push(part('eps_cable', `eps${i}`, boxes[0].slice(0, 3).concat(axis === 'z' ? [15, 37, 20] : [37, 20, 15]), explode, {
+      wire: { path: [[eps[0], eps[1] + 18, eps[2]], ...turn.map(at)], plug: [eps[0] - 9, eps[1], eps[2] - 4.8, 18, 18, 9.6], sockets: boxes, axis },
+    }));
+    joints.push(
+      { card: `p100_${i}`, slot: true, box: [bx + 1.6, by + s.u0, zs - 3.75, 11, s.len, 7.5], label: `SLOT PCIEX16_${i + 1}` },
+      { card: `p100_${i}`, box: [eps[0] - 9, 267, eps[2] - 4.8, 18, 36, 9.6], label: `NAPÁJENÍ KARTY ${i + 1}` },
+    );
   });
-  // za skříní: druhý zdroj, Add2PSU, regulátor, redukce, pasta
+  // kabely PCIe ze zdrojů do redukcí; druhý zdroj stojí za skříní, jeho kabel jde otvorem po záslepce 7. slotu a pod spodní kartou
+  const [w0, w1] = P.filter((p) => p.wire).map((p) => p.wire.sockets.map(([x, y, z, w, d, h]) => [x + w / 2, y + d / 2, z + h / 2]));
+  const port = [40, -0.3, 17, 88, 2.6, 16];
+  const cables = [
+    ...w0.map(([x, y, z], k) => [[55 + k * 6, 146, 364.5], [84 + k * 6, 178, 350], [134 + k * 6, 226, 322], [x - 2, y - 16, 286], [x, y, z + 40], [x, y, z + 10]]),
+    ...w1.map(([x, y, z], k) => [[86 + k * 22, -191, 18], [104 + k * 26, -214, 20], [172 + k * 8, -196, 14], [178 + k * 8, -110, 12], [176 + k * 8, -62, 14], [140 + k * 12, -27, 20], [100 + k * 12, 1, 25], [118 + k * 14, 60, 16], [x - 4, 190, z - 2], [x, y - 10, z]]),
+  ];
+  // za skříní: druhý zdroj, Add2PSU, regulátor, pasta
   P.push(part('psu2', 'psu2', [10, -190, 0, 150, 140, 86], [0, -60, 0], { tone: 'mid', orient: FLAT }));
   P.push(part('add2psu', 'add2psu', [30, -170, 86, 70, 30, 17], [0, -60, 40], { orient: FLAT }));
   P.push(part('pwm_ctrl', 'pwm', [110, -170, 86, 32, 63, 20.3], [0, -60, 60], { orient: FLAT_TURNED }));
-  P.push(part('eps_cable', 'eps0', [230, -150, 0, 50, 140, 15.1], [80, -40, 0], { orient: FLAT_TURNED }));
-  P.push(part('eps_cable', 'eps1', [290, -150, 0, 50, 140, 15.1], [120, -40, 0], { orient: FLAT_TURNED }));
   P.push(part('paste', 'paste', [250, 20, 0, 15, 92, 15], [80, 0, 0], { round: 'x', orient: FLAT_TURNED }));
   // karty s krytem a 9733 jsou delší než skříň: výřez v čele, kudy se prostrčí ven
-  const box = [bx, bx + 121, z(243.6) - 37 - 5, z(182.8) + 6];
+  const tops = P.filter((p) => p.id === 'p100').map((p) => p.b[2]);
+  const box = [bx, bx + 121, Math.min(...tops) - 7, Math.max(...tops) + 41];
   const end = Math.max(...P.filter((p) => p.id === 'blower').map((p) => p.b[1] + p.b[4]));
   return {
-    ...base, parts: P, camera: [1.4, 0.6, -0.8], // víc z boku, čelo nezakrývá vnitřek
+    ...base, parts: P, joints, cables, port, camera: [1.4, 0.6, -0.8], // víc z boku, čelo nezakrývá vnitřek
     cutout: { id: 'my_case', y: base.shell.D, box, explode: [0, 160, 0], note: `VÝŘEZ V ČELE ${Math.round(box[1] - box[0])} × ${Math.round(box[3] - box[2])} mm · karty přečnívají ~${Math.round(end - base.shell.D)} mm` },
   };
 }
@@ -224,6 +250,19 @@ export function anatomyFigure(project, { explode = 0, focus = null } = {}) {
     const { y, box: [x0, x1, z0, z1], note } = model.cutout;
     body.push(lineSvg(pathOf([c(x0, y, z0), c(x0, y, z1), c(x1, y, z1), c(x1, y, z0)], true), { tone: 'lit', dashed: true }));
     if (explode < 0.05) { const t = c(x1, y, z1 + 5); body.push(`<text class="an-cut" x="${t[0].toFixed(1)}" y="${(t[1] - 6).toFixed(1)}">${note}</text>`); }
+  }
+  if (model.joints) {
+    // kde se karty připojují: sloty PCIe na desce, napájecí konektory a kabely od zdrojů
+    const c = (q) => iso(q, P);
+    if (explode < 0.05) for (const path of [...model.cables, ...model.parts.filter((p) => p.wire).map((p) => p.wire.path)]) body.push(lineSvg(pathOf(path.map(c)), { tone: 'lit' }));
+    for (const { slot, box: [x, y, z, w, d, h], label } of model.joints) {
+      if (!slot && explode >= 0.05) continue; // napájecí konektor odjel s kartou
+      const e = x + w;
+      body.push(lineSvg(pathOf([c([e, y, z]), c([e, y + d, z]), c([e, y + d, z + h]), c([e, y, z + h])], true), { tone: 'lit' }));
+      if (!slot) continue;
+      const t = c([e, y, z + h]);
+      body.push(`<text class="an-cut" x="${(t[0] + 6).toFixed(1)}" y="${(t[1] - 5).toFixed(1)}">${label}</text>`);
+    }
   }
   if (model.clash) {
     // limit plné délky PCIe a kolize karet s krytem a ventilátorem

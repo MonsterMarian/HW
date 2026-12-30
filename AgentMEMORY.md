@@ -336,3 +336,7 @@ envytools, fotka), tabulku „model vs. skutečnost“, 8 kroků s kritériem ho
 - 2026-12-30 — „uaktualizuj i model se dvěma přidanými grafikami“ → projekt 4 v ANATOMY 3D má skutečné čelo Armis AR1 s otvorem
   (`atxFront` v models.js, stejný model používá `atxCase` bez otvoru), pohled víc z boku; rozložená spodní P100 už nejde
   pod stůl (AR1 má sloty níž než dřívější skříň, hlídá test). ECONOMIC nechává skříň celou = jak přijde z obchodu. 388/388 testů.
+- 2026-12-30 — „nevidím, kde se spojí ty karty s počítačem“ → ANATOMY projektu 4: `joints` (sloty PCIe, EPS konektory; jantarově i skrz díly),
+  `cables` a `wire` (redukce zapojené v kartách) v `myPcP100Parts`, kresba v scene3d.js. Kabel 2. zdroje jde otvorem po záslepce 7. slotu.
+  Oprava polohy: díly PC se ve 3D zarovnávají podle jmenovitých rozměrů (`place(…, dims)`), ne podle ouška záslepky a kabelů (karty byly
+  o 11,5 mm vepředu, chladič CPU o 49 mm výš); `AR1_LAYOUT.board.y` 15 → 4 (ATX). Shroud má vybraný roh u EPS (tvar odhad). 389/389 testů.

@@ -71,7 +71,8 @@ ve skříni, otáčení myší) a **VÝKRES**, který kreslí celou sestavu jako
 [Anatomy](https://github.com/wheresryan22/anatomy), MIT, převzatý do `src/vendor/anatomy`). Malé díly jsou vidět ve velkém
 celku přes očíslované popisky propojené s kusovníkem vpravo, posuvník ROZLOŽIT sestavu rozloží. U AI PC ukazuje
 skříň Dell v řezu a červeně limit 312 mm (plná délka PCIe), za který P100 s krytem a ventilátorem 9733 přesahuje;
-u MŮJ PC + 2× P100 má skříň ve 3D čelo s vyříznutým otvorem, kterým karty procházejí ven;
+u MŮJ PC + 2× P100 má skříň ve 3D čelo s vyříznutým otvorem, kterým karty procházejí ven, a jantarově jsou vidět
+(i skrz díly) sloty PCIe a napájecí konektory, kde se karty připojují k PC, včetně kabelů od obou zdrojů;
 u karty NV1 jsou čipy na skutečných pozicích z PCB pohledu.
 
 ## Schéma napájení AI PC (SCHEMATIC u projektu 2)

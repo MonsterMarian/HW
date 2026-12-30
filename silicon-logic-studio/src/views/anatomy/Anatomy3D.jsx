@@ -42,7 +42,7 @@ export function Anatomy3D({ project, explode, focus, onFocus }) {
     key.shadow.mapSize.set(2048, 2048);
     scene.add(key, key.target);
 
-    const { root, parts, clash, camera: camDir } = buildAnatomyScene(project);
+    const { root, parts, clash, cables, joints, camera: camDir } = buildAnatomyScene(project);
     scene.add(root);
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3()), centre = box.getCenter(new THREE.Vector3());
@@ -76,6 +76,17 @@ export function Anatomy3D({ project, explode, focus, onFocus }) {
       p.group.add(lbl);
       labelList.push({ obj: lbl, el: div });
     }
+    for (const j of joints) {
+      const div = document.createElement('div');
+      div.className = 'an3d-joint';
+      div.textContent = j.label;
+      const lbl = new CSS2DObject(div);
+      lbl.position.copy(j.at);
+      lbl.center.set(0.5, 1);
+      lbl.userData.priority = 1; // čísla dílů ustoupí
+      j.group.add(lbl);
+      labelList.push({ obj: lbl, el: div });
+    }
     parts.forEach((p) => { p.base = p.group.position.clone(); });
 
     const ray = new THREE.Raycaster();
@@ -92,7 +103,7 @@ export function Anatomy3D({ project, explode, focus, onFocus }) {
 
     const q = createComposer(renderer, scene, camera, el.clientWidth, el.clientHeight);
     q.setRadius(R / 2);
-    const st = { renderer, labels, scene, camera, controls, parts, clash, labelList, highlighted: null };
+    const st = { renderer, labels, scene, camera, controls, parts, clash, cables, joints, labelList, highlighted: null };
     three.current = st;
     if (import.meta.env.DEV) window.__an3d = st;
     let raf, frame = 0;
@@ -132,7 +143,8 @@ export function Anatomy3D({ project, explode, focus, onFocus }) {
     const st = three.current;
     if (!st) return;
     for (const p of st.parts) p.group.position.copy(p.base).addScaledVector(p.explode, explode);
-    if (st.clash) st.clash.visible = explode < 0.05;
+    for (const g of [st.clash, st.cables]) if (g) g.visible = explode < 0.05;
+    for (const { lead } of st.joints) lead?.scale.setScalar(Math.max(explode, 0.001)); // čára od slotu ke kartě
   }, [explode, project]);
 
   // zvýraznění dílu jantarem (emissive), čísla dílů v CSS

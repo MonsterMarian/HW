@@ -226,12 +226,13 @@ function tesla([L, H, T]) {
 function shroudAdapter([L, H, T]) {
   const g = new THREE.Group();
   const s = new THREE.Shape(); // od průřezu karty k výdechu ventilátoru 9733 (~40 mm)
-  s.moveTo(0, -H / 2); s.lineTo(L, -H / 2 + 8); s.lineTo(L, -H / 2 + 52); s.lineTo(0, H / 2); s.closePath();
+  // roh u EPS konektoru karty je vybraný, ať se dá zapojit napájení (tvar odhad)
+  s.moveTo(0, -H / 2 + 23); s.lineTo(L * 0.6, -H / 2 + 23); s.lineTo(L, -H / 2 + 8); s.lineTo(L, -H / 2 + 52); s.lineTo(0, H / 2); s.closePath();
   const geo = new THREE.ExtrudeGeometry(s, { depth: T, bevelEnabled: false });
   geo.rotateX(Math.PI / 2);
   add(g, geo, M.plastic(), -L / 2, T, 0);
-  add(g, new THREE.BoxGeometry(0.3, T - 6, H - 8), M.hole(), -L / 2 - 0.05, T / 2, 0);
-  for (const z of [-H / 2 + 10, H / 2 - 10]) add(g, new THREE.CylinderGeometry(3.2, 3.2, 4, 6), M.steel(), -L / 2 + 8, T + 2, z);
+  add(g, new THREE.BoxGeometry(0.3, T - 6, H - 31), M.hole(), -L / 2 - 0.05, T / 2, 11.5);
+  for (const z of [-H / 2 + 30, H / 2 - 10]) add(g, new THREE.CylinderGeometry(3.2, 3.2, 4, 6), M.steel(), -L / 2 + 8, T + 2, z);
   return g;
 }
 
